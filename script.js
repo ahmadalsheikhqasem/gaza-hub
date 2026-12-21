@@ -1,4 +1,8 @@
 
+/* =====================================
+   GAZA HUB - DATABASE CONNECTION
+===================================== */
+
 const SUPABASE_URL =
   "https://qmelkgtrmjglmqrefrka.supabase.co";
 
@@ -10,11 +14,19 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+/* =====================================
+   GLOBAL VARIABLES
+===================================== */
+
 let categories = [];
 let services = [];
 let selectedCategory = "all";
 
 const $ = id => document.getElementById(id);
+
+/* =====================================
+   SECURITY
+===================================== */
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -26,7 +38,12 @@ function escapeHTML(value) {
   })[char]);
 }
 
+/* =====================================
+   LOAD DATABASE
+===================================== */
+
 async function loadData() {
+
   $("categoryGrid").innerHTML =
     '<div class="loading">جاري تحميل الأقسام...</div>';
 
@@ -34,19 +51,34 @@ async function loadData() {
     '<div class="loading">جاري تحميل الخدمات...</div>';
 
   try {
-    const [categoryResult, linkResult] = await Promise.all([
-      db.from("categories")
-        .select("*")
-        .order("sort_order", { ascending: true }),
 
-      db.from("links")
-        .select("*")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false })
-    ]);
+    const [categoryResult, linkResult] =
+      await Promise.all([
 
-    if (categoryResult.error) throw categoryResult.error;
-    if (linkResult.error) throw linkResult.error;
+        db.from("categories")
+          .select("*")
+          .order("sort_order", { ascending: true }),
+
+        db.from("links")
+          .select("*")
+          .eq("is_active", true)
+          .order("created_at", { ascending: false })
+
+      ]);
+
+    if (categoryResult.error) {
+      throw new Error(
+        "خطأ الأقسام: " +
+        categoryResult.error.message
+      );
+    }
+
+    if (linkResult.error) {
+      throw new Error(
+        "خطأ الروابط: " +
+        linkResult.error.message
+      );
+    }
 
     categories = (categoryResult.data || []).map(item => ({
       id: item.id,
@@ -63,53 +95,117 @@ async function loadData() {
       url: item.url
     }));
 
-    $("categoryCount").textContent = categories.length;
-    $("serviceCount").textContent = services.length;
+    $("categoryCount").textContent =
+      categories.length;
+
+    $("serviceCount").textContent =
+      services.length;
 
     renderCategories();
     renderFilters();
     renderServices();
 
   } catch (error) {
+
     console.error("Gaza Hub Error:", error);
 
     $("categoryGrid").innerHTML =
-      '<div class="empty">تعذر تحميل الأقسام.</div>';
+      '<div class="empty">' +
+      escapeHTML(error.message) +
+      '</div>';
 
     $("servicesGrid").innerHTML =
-      '<div class="empty">تعذر تحميل الروابط. تحقق من اتصال قاعدة البيانات.</div>';
+      '<div class="empty">' +
+      escapeHTML(error.message) +
+      '</div>';
+
   }
 }
 
+/* =====================================
+   DISPLAY CATEGORIES
+===================================== */
+
 function renderCategories() {
-  $("categoryGrid").innerHTML = categories.map(category => `
-    <div class="category ${
-      String(selectedCategory) === String(category.id) ? "active" : ""
-    }" onclick="selectCategory('${category.id}')">
-      <div class="emoji">${escapeHTML(category.icon)}</div>
-      <h3>${escapeHTML(category.name)}</h3>
-      <small>استكشف الروابط ←</small>
-    </div>
-  `).join("");
+
+  if (!categories.length) {
+    $("categoryGrid").innerHTML =
+      '<div class="empty">لا توجد أقسام حالياً.</div>';
+    return;
+  }
+
+  $("categoryGrid").innerHTML =
+    categories.map(category => `
+
+      <div class="category ${
+        String(selectedCategory) === String(category.id)
+          ? "active"
+          : ""
+      }"
+      onclick="selectCategory('${category.id}')">
+
+        <div class="emoji">
+          ${escapeHTML(category.icon)}
+        </div>
+
+        <h3>
+          ${escapeHTML(category.name)}
+        </h3>
+
+        <small>استكشف الروابط ←</small>
+
+      </div>
+
+    `).join("");
 }
+
+/* =====================================
+   DISPLAY FILTERS
+===================================== */
 
 function renderFilters() {
+
   $("filters").innerHTML = `
-    <button class="${selectedCategory === "all" ? "active" : ""}"
-      onclick="selectCategory('all')">الكل</button>
-  ` + categories.map(category => `
-    <button class="${
-      String(selectedCategory) === String(category.id) ? "active" : ""
-    }" onclick="selectCategory('${category.id}')">
-      ${escapeHTML(category.name)}
+
+    <button
+      class="${selectedCategory === "all" ? "active" : ""}"
+      onclick="selectCategory('all')">
+
+      الكل
+
     </button>
+
+  ` + categories.map(category => `
+
+    <button
+      class="${
+        String(selectedCategory) === String(category.id)
+          ? "active"
+          : ""
+      }"
+      onclick="selectCategory('${category.id}')">
+
+      ${escapeHTML(category.name)}
+
+    </button>
+
   `).join("");
 }
 
+/* =====================================
+   DISPLAY SERVICES
+===================================== */
+
 function renderServices() {
-  const query = $("searchInput").value.trim().toLowerCase();
+
+  const searchInput = $("searchInput");
+
+  const query = searchInput
+    ? searchInput.value.trim().toLowerCase()
+    : "";
 
   const results = services.filter(service => {
+
     const matchesCategory =
       selectedCategory === "all" ||
       String(service.category) === String(selectedCategory);
@@ -120,70 +216,156 @@ function renderServices() {
       service.source
     ].join(" ").toLowerCase();
 
-    return matchesCategory && searchable.includes(query);
+    return matchesCategory &&
+      searchable.includes(query);
+
   });
 
   if (!results.length) {
+
     $("servicesGrid").innerHTML = `
-      <div class="empty">لم يتم العثور على روابط مطابقة لبحثك.</div>
+      <div class="empty">
+        لم يتم العثور على روابط مطابقة لبحثك.
+      </div>
     `;
+
     return;
   }
 
-  $("servicesGrid").innerHTML = results.map(service => {
-    const category = categories.find(
-      item => String(item.id) === String(service.category)
-    );
+  $("servicesGrid").innerHTML =
+    results.map(service => {
 
-    let safeURL = "#";
+      const category = categories.find(
+        item =>
+          String(item.id) === String(service.category)
+      );
 
-    try {
-      const parsedURL = new URL(service.url);
-      if (["http:", "https:"].includes(parsedURL.protocol)) {
-        safeURL = escapeHTML(parsedURL.href);
+      let safeURL = "#";
+
+      try {
+
+        const parsedURL = new URL(service.url);
+
+        if (
+          parsedURL.protocol === "http:" ||
+          parsedURL.protocol === "https:"
+        ) {
+          safeURL = escapeHTML(parsedURL.href);
+        }
+
+      } catch (error) {
+        console.warn("Invalid service URL:", service.url);
       }
-    } catch (error) {}
 
-    return `
-      <article class="service">
-        <div class="top">
-          <div class="icon">${escapeHTML(category?.icon || "📌")}</div>
-          <h3>${escapeHTML(service.name)}</h3>
-        </div>
+      return `
 
-        <p>${escapeHTML(service.description)}</p>
+        <article class="service">
 
-        <div class="meta">
-          📂 ${escapeHTML(category?.name || "خدمات عامة")}
-          · المصدر: ${escapeHTML(service.source)}
-        </div>
+          <div class="top">
 
-        <a href="${safeURL}" target="_blank"
-           rel="noopener noreferrer">
-          زيارة الموقع ↗
-        </a>
-      </article>
-    `;
-  }).join("");
+            <div class="icon">
+              ${escapeHTML(category?.icon || "📌")}
+            </div>
+
+            <h3>
+              ${escapeHTML(service.name)}
+            </h3>
+
+          </div>
+
+          <p>
+            ${escapeHTML(service.description)}
+          </p>
+
+          <div class="meta">
+            📂 ${escapeHTML(category?.name || "خدمات عامة")}
+            · المصدر: ${escapeHTML(service.source)}
+          </div>
+
+          <a
+            href="${safeURL}"
+            target="_blank"
+            rel="noopener noreferrer">
+
+            زيارة الموقع ↗
+
+          </a>
+
+        </article>
+
+      `;
+
+    }).join("");
 }
 
+/* =====================================
+   CATEGORY SELECTION
+===================================== */
+
 function selectCategory(id) {
+
   selectedCategory = id;
+
   renderCategories();
   renderFilters();
   renderServices();
+
 }
+
+/* =====================================
+   SEARCH
+===================================== */
 
 function searchServices() {
+
   renderServices();
-  $("services").scrollIntoView({ behavior: "smooth" });
+
+  const section = $("services");
+
+  if (section) {
+    section.scrollIntoView({
+      behavior: "smooth"
+    });
+  }
+
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  $("year").textContent = new Date().getFullYear();
+/* =====================================
+   INITIALIZATION
+===================================== */
 
-  $("searchInput").addEventListener("input", renderServices);
-  $("searchBtn").addEventListener("click", searchServices);
+document.addEventListener("DOMContentLoaded", () => {
+
+  if (!window.supabase) {
+
+    $("categoryGrid").innerHTML =
+      '<div class="empty">مكتبة Supabase لم يتم تحميلها. تحقق من ملف index.html.</div>';
+
+    $("servicesGrid").innerHTML =
+      '<div class="empty">تعذر تشغيل قاعدة البيانات.</div>';
+
+    return;
+  }
+
+  if ($("year")) {
+    $("year").textContent =
+      new Date().getFullYear();
+  }
+
+  if ($("searchInput")) {
+    $("searchInput").addEventListener(
+      "input",
+      renderServices
+    );
+  }
+
+  if ($("searchBtn")) {
+    $("searchBtn").addEventListener(
+      "click",
+      searchServices
+    );
+  }
 
   loadData();
+
 });
