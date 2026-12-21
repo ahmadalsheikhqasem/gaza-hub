@@ -39,6 +39,87 @@ function escapeHTML(value) {
 }
 
 /* =====================================
+   VISITS TRACKING
+===================================== */
+
+async function recordVisit() {
+  try {
+    const { error } = await db
+      .from("site_visits")
+      .insert({});
+
+    if (error) throw error;
+
+    await updatePublicStats();
+
+  } catch (error) {
+    console.error("Visit tracking error:", error);
+  }
+}
+
+/* =====================================
+   LINK CLICKS TRACKING
+===================================== */
+
+async function recordLinkClick(linkId) {
+  try {
+    const { error } = await db
+      .from("link_clicks")
+      .insert({
+        link_id: linkId
+      });
+
+    if (error) throw error;
+
+    await updatePublicStats();
+
+  } catch (error) {
+    console.error("Click tracking error:", error);
+  }
+}
+
+/* =====================================
+   PUBLIC STATISTICS
+===================================== */
+
+async function updatePublicStats() {
+  try {
+    const [visitsResult, clicksResult] =
+      await Promise.all([
+
+        db.from("site_visits")
+          .select("id", {
+            count: "exact",
+            head: true
+          }),
+
+        db.from("link_clicks")
+          .select("id", {
+            count: "exact",
+            head: true
+          })
+
+      ]);
+
+    if (visitsResult.error) throw visitsResult.error;
+    if (clicksResult.error) throw clicksResult.error;
+
+    if ($("visitorsCount")) {
+      $("visitorsCount").textContent =
+        (visitsResult.count || 0).toLocaleString("en-US");
+    }
+
+    if ($("clicksCount")) {
+      $("clicksCount").textContent =
+        (clicksResult.count || 0).toLocaleString("en-US");
+    }
+
+  } catch (error) {
+    console.error("Statistics error:", error);
+  }
+}
+
+/* =====================================
    LOAD DATABASE
 ===================================== */
 
@@ -284,6 +365,7 @@ function renderServices() {
 
           <a
             href="${safeURL}"
+            data-link-id="${escapeHTML(service.id)}"
             target="_blank"
             rel="noopener noreferrer">
 
@@ -365,6 +447,27 @@ document.addEventListener("DOMContentLoaded", () => {
       searchServices
     );
   }
+
+  // تسجيل كل تحميل جديد للصفحة كزيارة
+  recordVisit();
+
+  // تحديث الإحصائيات
+  updatePublicStats();
+
+  // تسجيل النقرات على روابط الخدمات
+  $("servicesGrid").addEventListener("click", event => {
+
+    const link = event.target.closest("a[data-link-id]");
+
+    if (!link) return;
+
+    const linkId = link.dataset.linkId;
+
+    if (linkId) {
+      recordLinkClick(linkId);
+    }
+
+  });
 
   loadData();
 
