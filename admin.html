@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة إدارة Gaza Hub</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f1f5f9;color:#172b4d;
+}
+header{
+ background:#102b50;color:white;padding:20px;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap;gap:12px
+}
+header h2{margin:0;font-size:21px}
+.container{max-width:1000px;margin:25px auto;padding:15px}
+.card{
+ background:white;padding:22px;border-radius:15px;
+ margin-bottom:20px;box-shadow:0 3px 15px #0000000d
+}
+h3{margin-top:0}
+input,select,textarea{
+ width:100%;padding:13px;margin:8px 0 15px;
+ border:1px solid #d5deea;border-radius:8px;
+ font-size:15px;background:white
+}
+textarea{min-height:80px;resize:vertical}
+button{
+ border:0;padding:12px 18px;border-radius:8px;
+ background:#1769aa;color:white;font-size:15px;
+ cursor:pointer;margin:3px
+}
+button:hover{opacity:.9}
+button.danger{background:#dc3545}
+button.gray{background:#64748b}
+button.green{background:#16834a}
+.hidden{display:none!important}
+.message{padding:12px;border-radius:8px;margin:10px 0}
+.error{background:#fee2e2;color:#991b1b}
+.success{background:#dcfce7;color:#166534}
+.item{
+ border:1px solid #e2e8f0;border-radius:10px;
+ padding:15px;margin:12px 0;overflow-wrap:anywhere
+}
+.item h4{margin:0 0 8px}
+.item a{color:#1769aa}
+.actions{margin-top:12px}
+small{color:#64748b}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h2>Gaza Hub | لوحة الإدارة</h2>
+ <button id="logoutBtn" class="gray hidden">تسجيل الخروج</button>
+</header>
+
+<div class="container">
+
+<section id="loginSection" class="card">
+ <h3>🔐 تسجيل دخول المدير</h3>
+ <p>أدخل بيانات حساب الإدارة الخاص بك.</p>
+
+ <form id="loginForm">
+  <label>البريد الإلكتروني</label>
+  <input type="email" id="email" required placeholder="البريد الإلكتروني">
+
+  <label>كلمة المرور</label>
+  <input type="password" id="password" required placeholder="كلمة المرور">
+
+  <button type="submit" class="green">تسجيل الدخول</button>
+ </form>
+ <div id="loginMessage"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+
+ <div class="card">
+  <h3>📊 إدارة الروابط والخدمات</h3>
+  <p>من هنا يمكنك إضافة وتعديل وحذف الروابط المنشورة.</p>
+  <div id="stats">جاري تحميل البيانات...</div>
+ </div>
+
+ <div class="card">
+  <h3 id="formTitle">➕ إضافة رابط جديد</h3>
+
+  <form id="linkForm">
+   <input type="hidden" id="linkId">
+
+   <label>اسم الخدمة أو المؤسسة</label>
+   <input id="title" required placeholder="مثال: وكالة الأونروا">
+
+   <label>القسم</label>
+   <select id="category" required></select>
+
+   <label>وصف الخدمة</label>
+   <textarea id="description" placeholder="اكتب وصفاً مختصراً"></textarea>
+
+   <label>رابط الموقع</label>
+   <input type="url" id="url" required placeholder="https://example.com">
+
+   <label>المصدر</label>
+   <input id="source" placeholder="اسم الجهة أو المصدر">
+
+   <label>
+    <input type="checkbox" id="active" checked style="width:auto">
+    الرابط مفعّل ومنشور
+   </label>
+
+   <button type="submit" class="green">حفظ الرابط</button>
+   <button type="button" id="cancelEdit" class="gray hidden">إلغاء التعديل</button>
+  </form>
+
+  <div id="formMessage"></div>
+ </div>
+
+ <div class="card">
+  <h3>📚 الروابط المسجلة</h3>
+  <button onclick="loadLinks()">تحديث القائمة</button>
+  <div id="linksList">جاري التحميل...</div>
+ </div>
+
+</section>
+</div>
+
+<script>
+const SUPABASE_URL = "https://qmelkgtrmjglmqrefrka.supabase.co";
+const SUPABASE_KEY = "sb_publishable_vU6io5H-R9znfG-a73n--Q_ameXAV1U";
+
+const ADMIN_UID = "dc228f21-d360-4f24-9038-fadab9986445";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+function showMessage(id,message,type){
+ $(id).innerHTML = "";
+ const box = document.createElement("div");
+ box.className = "message " + type;
+ box.textContent = message;
+ $(id).appendChild(box);
+}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ }[char]));
+}
+
+async function checkSession(){
+ const {data,error} = await db.auth.getSession();
+
+ if(error){
+  showMessage("loginMessage",error.message,"error");
+  return;
+ }
+
+ if(data.session){
+  await enterDashboard(data.session.user);
+ }
+}
+
+async function enterDashboard(user){
+ if(user.id !== ADMIN_UID){
+  await db.auth.signOut();
+  showMessage("loginMessage","هذا الحساب غير مخوّل لإدارة الموقع.","error");
+  return;
+ }
+
+ $("loginSection").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+ $("logoutBtn").classList.remove("hidden");
+
+ await loadCategories();
+ await loadLinks();
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const email = $("email").value.trim();
+ const password = $("password").value;
+
+ showMessage("loginMessage","جارٍ تسجيل الدخول...","success");
+
+ const {data,error} = await db.auth.signInWithPassword({
+  email,password
+ });
+
+ if(error){
+  showMessage("loginMessage","تعذر تسجيل الدخول: "+error.message,"error");
+  return;
+ }
+
+ await enterDashboard(data.user);
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+ await db.auth.signOut();
+ location.reload();
+});
+
+async function loadCategories(){
+ const {data,error} = await db
+  .from("categories")
+  .select("id,name_ar")
+  .order("sort_order");
+
+ if(error){
+  $("category").innerHTML = "";
+  showMessage("formMessage","خطأ في تحميل الأقسام: "+error.message,"error");
+  return;
+ }
+
+ $("category").innerHTML = data.map(c=>
+  `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name_ar)}</option>`
+ ).join("");
+}
+
+async function loadLinks(){
+ $("linksList").textContent = "جاري تحميل الروابط...";
+
+ const {data,error} = await db
+  .from("links")
+  .select("id,title,description,url,source,category_id,is_active,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  $("linksList").textContent = "حدث خطأ: "+error.message;
+  return;
+ }
+
+ $("stats").textContent = "إجمالي الروابط: "+data.length;
+
+ if(!data.length){
+  $("linksList").textContent = "لا توجد روابط حالياً.";
+  return;
+ }
+
+ $("linksList").innerHTML = data.map(link=>`
+  <div class="item">
+   <h4>${escapeHTML(link.title)}</h4>
+   <p>${escapeHTML(link.description)}</p>
+   <a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer">
+    فتح الرابط
+   </a>
+   <p><small>القسم: ${escapeHTML(link.category_id)}</small></p>
+   <p>${link.is_active ? "🟢 مفعّل" : "🔴 غير مفعّل"}</p>
+   <div class="actions">
+    <button onclick="editLink('${escapeHTML(link.id)}')">تعديل</button>
+    <button class="danger" onclick="deleteLink('${escapeHTML(link.id)}')">حذف</button>
+   </div>
+  </div>
+ `).join("");
+}
+
+$("linkForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const id = $("linkId").value;
+
+ const record = {
+  title:$("title").value.trim(),
+  category_id:$("category").value,
+  description:$("description").value.trim(),
+  url:$("url").value.trim(),
+  source:$("source").value.trim(),
+  is_active:$("active").checked
+ };
+
+ let result;
+
+ if(id){
+  result = await db.from("links").update(record).eq("id",id);
+ }else{
+  result = await db.from("links").insert(record);
+ }
+
+ if(result.error){
+  showMessage("formMessage","تعذر الحفظ: "+result.error.message,"error");
+  return;
+ }
+
+ showMessage("formMessage","تم حفظ الرابط بنجاح.","success");
+ resetForm();
+ await loadLinks();
+});
+
+async function editLink(id){
+ const {data,error} = await db
+  .from("links")
+  .select("*")
+  .eq("id",id)
+  .single();
+
+ if(error){
+  alert("تعذر تحميل الرابط: "+error.message);
+  return;
+ }
+
+ $("linkId").value = data.id;
+ $("title").value = data.title || "";
+ $("category").value = data.category_id;
+ $("description").value = data.description || "";
+ $("url").value = data.url || "";
+ $("source").value = data.source || "";
+ $("active").checked = data.is_active;
+
+ $("formTitle").textContent = "✏️ تعديل الرابط";
+ $("cancelEdit").classList.remove("hidden");
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function deleteLink(id){
+ if(!confirm("هل أنت متأكد من حذف هذا الرابط؟")) return;
+
+ const {error} = await db.from("links").delete().eq("id",id);
+
+ if(error){
+  alert("تعذر الحذف: "+error.message);
+  return;
+ }
+
+ alert("تم حذف الرابط.");
+ await loadLinks();
+}
+
+function resetForm(){
+ $("linkForm").reset();
+ $("linkId").value = "";
+ $("active").checked = true;
+ $("formTitle").textContent = "➕ إضافة رابط جديد";
+ $("cancelEdit").classList.add("hidden");
+}
+
+$("cancelEdit").addEventListener("click",resetForm);
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event === "SIGNED_OUT"){
+  $("dashboard").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+  $("loginSection").classList.remove("hidden");
+ }
+});
+
+checkSession();
+</script>
+
+</body>
+</html>
