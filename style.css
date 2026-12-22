@@ -98,15 +98,16 @@ input {
 
 .desktop-nav {
   display: flex;
-  gap: 30px;
   align-items: center;
+  justify-content: center;
+  gap: 35px;
+  margin-right: auto;
+  margin-left: 35px;
 }
 
-.nav-link {
-  font-size: 14px;
-  color: #64748b;
-  font-weight: 700;
-  transition: .2s;
+.desktop-nav .nav-link {
+  white-space: nowrap;
+  padding: 10px 5px;
 }
 
 .nav-link:hover,
