@@ -1,12 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
 <head>
   <meta charset="UTF-8">
-
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#102b50">
 
   <meta name="description"
@@ -14,265 +12,176 @@
 
   <title>Gaza Hub | مركز غزة الرقمي</title>
 
-  <!-- CSS -->
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
 
-  <!-- HEADER -->
-  <header class="header">
-    <div class="container nav">
+  <!-- Header -->
+  <header class="main-header">
+    <div class="container header-content">
 
-      <a class="brand" href="#">
-        <span class="brand-icon">G</span>
+      <a href="index.html" class="logo">
+        <span class="logo-icon">G</span>
 
-        <span>
-          Gaza Hub
+        <div>
+          <h2>Gaza Hub</h2>
           <small>مركز غزة الرقمي</small>
-        </span>
+        </div>
       </a>
 
-      <a href="#about" class="nav-link">
-        عن المنصة
-      </a>
+      <nav>
+        <a href="#about">عن المنصة</a>
+      </nav>
 
     </div>
   </header>
 
-  <main>
+  <!-- Hero -->
+  <section class="hero" id="about">
 
-    <!-- HERO -->
-    <section class="hero">
-      <div class="container hero-content">
+    <div class="container">
 
-        <span class="eyebrow">
+      <div class="hero-content">
+
+        <span class="hero-label">
           🌐 دليلك الرقمي إلى خدمات غزة
         </span>
 
         <h1>
           كل روابط غزة
           <br>
-          <span>في مكان واحد</span>
+          في مكان واحد
         </h1>
 
         <p>
-          منصة رقمية تجمع الخدمات والروابط الإلكترونية
-          المهمة لسكان قطاع غزة، لتصل إلى ما تحتاجه
-          بسهولة وسرعة.
+          منصة رقمية تجمع الخدمات والروابط الإلكترونية المهمة
+          لسكان قطاع غزة، لتصل إلى ما تحتاجه بسهولة وسرعة.
         </p>
 
+        <!-- Search -->
         <div class="search-box">
+
           <input
-            id="searchInput"
             type="search"
+            id="searchInput"
             placeholder="ابحث عن خدمة أو مؤسسة..."
+            autocomplete="off"
           >
 
-          <button id="searchBtn">
+          <button id="searchBtn" type="button">
             بحث
           </button>
+
         </div>
 
-        <div class="hero-note">
+        <div class="hero-keywords">
           المساعدات • الصحة • التعليم • الوظائف • الخدمات
         </div>
 
       </div>
-    </section>
 
-    <!-- CONTENT STATISTICS -->
-    <section class="stats container">
+      <!-- Statistics -->
+      <div class="stats-grid">
 
-      <div class="stat">
-        <strong id="serviceCount">0</strong>
-        <span>رابط وخدمة</span>
-      </div>
-
-      <div class="stat">
-        <strong id="categoryCount">0</strong>
-        <span>قسم رئيسي</span>
-      </div>
-
-      <div class="stat">
-        <strong>24/7</strong>
-        <span>متاح دائماً</span>
-      </div>
-
-    </section>
-
-    <!-- PUBLIC STATISTICS -->
-    <section
-      class="section container"
-      id="publicStatistics"
-    >
-
-      <div class="section-heading">
-
-        <span class="section-label">
-          📊 أرقام المنصة
-        </span>
-
-        <h2>
-          Gaza Hub بالأرقام
-        </h2>
-
-        <p>
-          تعرف على نشاط المنصة واستخدام خدماتها.
-        </p>
-
-      </div>
-
-      <div class="stats">
-
-        <div class="stat">
-          <strong id="visitorsCount">0</strong>
-          <span>👥 إجمالي الزيارات</span>
+        <div class="stat-card">
+          <strong id="serviceCount">0</strong>
+          <span>رابط وخدمة</span>
         </div>
 
-        <div class="stat">
-          <strong id="clicksCount">0</strong>
-          <span>🔗 إجمالي النقرات</span>
+        <div class="stat-card">
+          <strong id="categoryCount">0</strong>
+          <span>قسم رئيسي</span>
+        </div>
+
+        <div class="stat-card">
+          <strong id="totalVisits">0</strong>
+          <span>إجمالي الزيارات</span>
+        </div>
+
+        <div class="stat-card">
+          <strong id="totalClicks">0</strong>
+          <span>إجمالي النقرات</span>
         </div>
 
       </div>
 
-      <p style="
-        text-align:center;
-        color:#777;
-        font-size:12px;
-        margin-top:12px;
-      ">
-        يتم تحديث الإحصائيات تلقائياً.
-      </p>
+    </div>
 
-    </section>
+  </section>
 
-    <!-- CATEGORIES -->
-    <section
-      class="section container"
-      id="categories"
-    >
-
-      <div class="section-heading">
-
-        <span class="section-label">
-          تصفح حسب المجال
-        </span>
-
-        <h2>
-          الأقسام الرئيسية
-        </h2>
-
-      </div>
-
-      <div
-        id="categoryGrid"
-        class="category-grid"
-      >
-        <div class="loading">
-          جاري تحميل الأقسام...
-        </div>
-      </div>
-
-    </section>
-
-    <!-- SERVICES -->
-    <section
-      class="section container"
-      id="services"
-    >
-
-      <div class="section-heading">
-
-        <span class="section-label">
-          دليل الخدمات
-        </span>
-
-        <h2>
-          الروابط والخدمات
-        </h2>
-
-      </div>
-
-      <div
-        id="filters"
-        class="filters"
-      ></div>
-
-      <div
-        id="servicesGrid"
-        class="services-grid"
-      >
-        <div class="loading">
-          جاري تحميل الخدمات...
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ABOUT -->
-    <section
-      class="about"
-      id="about"
-    >
-
-      <div class="container about-content">
-
-        <span class="section-label">
-          من نحن
-        </span>
-
-        <h2>
-          Gaza Hub – مركز غزة الرقمي
-        </h2>
-
-        <p>
-          منصة دليل رقمية تهدف إلى تسهيل الوصول
-          إلى الروابط والخدمات الإلكترونية التي تهم
-          سكان قطاع غزة، من خلال جمعها وتنظيمها
-          في مكان واحد.
-        </p>
-
-        <p class="about-highlight">
-          خدمات أقرب إليك، ومعلومات أسهل للوصول.
-        </p>
-
-      </div>
-
-    </section>
-
-  </main>
-
-  <!-- FOOTER -->
-  <footer class="footer">
+  <!-- Categories -->
+  <section class="categories-section">
 
     <div class="container">
 
-      <div class="footer-brand">
-        Gaza Hub | مركز غزة الرقمي
+      <div class="section-heading">
+        <h2>📂 تصفح الأقسام</h2>
+        <p>اختر القسم للوصول إلى الخدمات المناسبة</p>
+      </div>
+
+      <div id="categoryGrid" class="category-grid">
+        <p>جاري تحميل الأقسام...</p>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Services -->
+  <section class="services-section">
+
+    <div class="container">
+
+      <div class="section-heading">
+        <h2>🔗 الخدمات والروابط</h2>
+        <p>روابط إلكترونية مهمة في مكان واحد</p>
+      </div>
+
+      <!-- Filters -->
+      <div id="filters" class="filters">
+        <button class="filter-btn active" type="button">
+          الكل
+        </button>
+      </div>
+
+      <!-- Services Grid -->
+      <div id="servicesGrid" class="services-grid">
+        <p>جاري تحميل الخدمات...</p>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+
+    <div class="container">
+
+      <div class="footer-logo">
+        <span class="logo-icon">G</span>
+        <h3>Gaza Hub</h3>
       </div>
 
       <p>
-        دليلك الرقمي للخدمات والروابط في قطاع غزة.
+        مركز غزة الرقمي — كل روابط غزة في مكان واحد.
       </p>
 
-      <small>
-        ©
-        <span id="year"></span>
-        Gaza Hub. جميع الحقوق محفوظة.
-      </small>
+      <p class="copyright">
+        جميع الحقوق محفوظة ©
+        <span id="year">2026</span>
+        Gaza Hub
+      </p>
 
     </div>
 
   </footer>
 
-  <!-- SUPABASE LIBRARY -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- MAIN JAVASCRIPT -->
-  <script src="script.js?v=10"></script>
+  <!-- JavaScript -->
+  <script src="script.js?v=7"></script>
 
 </body>
-
 </html>
