@@ -65,22 +65,45 @@ async function recordVisit() {
 
 async function recordLinkClick(linkId) {
   try {
-    const { error } = await db
+    console.log("Starting click tracking:", linkId);
+
+    const { data, error } = await db
       .from("link_clicks")
       .insert({
         link_id: Number(linkId)
-      });
+      })
+      .select();
 
-    if (error) throw error;
+    if (error) {
+      console.error("Supabase click error:", error);
 
-    console.log("Gaza Hub: Click recorded", linkId);
+      alert(
+        "فشل تسجيل النقرة:\n" +
+        error.message
+      );
+
+      return false;
+    }
+
+    console.log(
+      "Gaza Hub: Click recorded successfully",
+      data
+    );
 
     await updatePublicStats();
+
+    alert("تم تسجيل النقرة بنجاح ✅");
 
     return true;
 
   } catch (error) {
     console.error("Click tracking error:", error);
+
+    alert(
+      "حدث خطأ أثناء التسجيل:\n" +
+      error.message
+    );
+
     return false;
   }
 }
@@ -413,7 +436,6 @@ function searchServices() {
 
 /* =====================================
    CLICK TRACKING
-   REGISTER BEFORE OPENING LINK
 ===================================== */
 
 function setupClickTracking() {
@@ -430,18 +452,15 @@ function setupClickTracking() {
 
       const linkId = Number(link.dataset.linkId);
 
-      if (!Number.isInteger(linkId)) {
-        console.error(
-          "Invalid link ID:",
-          link.dataset.linkId
-        );
+      if (!Number.isInteger(linkId) || linkId <= 0) {
+        console.error("Invalid link ID:", link.dataset.linkId);
         return;
       }
 
-      // منع الفتح المباشر حتى نحاول تسجيل النقرة
+      const destination = link.href;
+
       event.preventDefault();
 
-      // فتح نافذة فارغة فوراً لتجنب حظر النوافذ المنبثقة
       const popup = window.open(
         "about:blank",
         "_blank"
@@ -451,16 +470,12 @@ function setupClickTracking() {
         popup.opener = null;
       }
 
-      const recorded = await recordLinkClick(linkId);
+      await recordLinkClick(linkId);
 
       if (popup) {
-        popup.location.href = link.href;
-      } else if (recorded) {
-        // إذا منع المتصفح النافذة المنبثقة
-        window.location.href = link.href;
+        popup.location.href = destination;
       } else {
-        // إذا فشل التسجيل، لا نمنع المستخدم من زيارة الخدمة
-        window.location.href = link.href;
+        window.location.href = destination;
       }
 
     }
@@ -503,21 +518,16 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // تسجيل الزيارة
   recordVisit();
 
-  // تحميل الإحصائيات
   updatePublicStats();
 
-  // تحديث الإحصائيات كل 30 ثانية
   setInterval(() => {
     updatePublicStats();
   }, 30000);
 
-  // تشغيل نظام تسجيل النقرات
   setupClickTracking();
 
-  // تحميل الأقسام والروابط
   loadData();
 
 });
