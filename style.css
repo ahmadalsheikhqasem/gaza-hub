@@ -898,3 +898,23 @@ input {
     background-size: cover;
   }
 }
+/* توسيط محتوى الغلاف على اللابتوب */
+@media (min-width: 850px) {
+  .hero-content {
+    width: 100%;
+    text-align: center;
+    margin-inline: auto;
+  }
+
+  .hero-brand {
+    justify-content: center;
+  }
+
+  .search-box {
+    margin-inline: auto;
+  }
+
+  .hero-note {
+    justify-content: center;
+  }
+}
