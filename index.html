@@ -20,6 +20,73 @@
   <meta name="apple-mobile-web-app-title" content="Gaza Hub">
   <meta name="mobile-web-app-capable" content="yes">
 
+  <!-- BACK TO TOP BUTTON -->
+<button id="backToTop" class="back-to-top" title="العودة إلى الأعلى" aria-label="العودة إلى أعلى الصفحة">
+  ↑
+</button>
+
+<style>
+.back-to-top {
+  position: fixed;
+  bottom: 90px;
+  left: 22px;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 14px;
+  background: #082653;
+  color: #fff;
+  font-size: 27px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 999;
+  box-shadow: 0 5px 18px rgba(8, 38, 83, .25);
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(15px);
+  transition: .3s ease;
+}
+
+.back-to-top.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.back-to-top:hover {
+  background: #1768b5;
+  transform: translateY(-4px);
+}
+
+@media (max-width: 600px) {
+  .back-to-top {
+    left: 15px;
+    bottom: 85px;
+    width: 44px;
+    height: 44px;
+  }
+}
+</style>
+
+<script>
+const backToTop = document.getElementById("backToTop");
+
+window.addEventListener("scroll", () => {
+  if (window.scrollY > 350) {
+    backToTop.classList.add("show");
+  } else {
+    backToTop.classList.remove("show");
+  }
+});
+
+backToTop.addEventListener("click", () => {
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+});
+</script>
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
