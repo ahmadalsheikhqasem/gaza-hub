@@ -44,7 +44,6 @@ function escapeHTML(value) {
 
 async function recordVisit() {
   try {
-
     const { error } = await db
       .from("site_visits")
       .insert({});
@@ -56,9 +55,7 @@ async function recordVisit() {
     await updatePublicStats();
 
   } catch (error) {
-
     console.error("Visit tracking error:", error);
-
   }
 }
 
@@ -68,11 +65,10 @@ async function recordVisit() {
 
 async function recordLinkClick(linkId) {
   try {
-
     const { error } = await db
       .from("link_clicks")
       .insert({
-        link_id: linkId
+        link_id: Number(linkId)
       });
 
     if (error) throw error;
@@ -81,28 +77,25 @@ async function recordLinkClick(linkId) {
 
     await updatePublicStats();
 
+    return true;
+
   } catch (error) {
-
     console.error("Click tracking error:", error);
-
+    return false;
   }
 }
 
 /* =====================================
    PUBLIC STATISTICS
-   READ FROM SUPABASE FUNCTION
 ===================================== */
 
 async function updatePublicStats() {
   try {
-
     const { data, error } = await db.rpc(
       "get_public_stats"
     );
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     const stats = Array.isArray(data)
       ? data[0]
@@ -113,25 +106,19 @@ async function updatePublicStats() {
     }
 
     if ($("visitorsCount")) {
-
       $("visitorsCount").textContent =
         Number(stats.total_visits || 0)
           .toLocaleString("en-US");
-
     }
 
     if ($("clicksCount")) {
-
       $("clicksCount").textContent =
         Number(stats.total_clicks || 0)
           .toLocaleString("en-US");
-
     }
 
   } catch (error) {
-
     console.error("Statistics error:", error);
-
   }
 }
 
@@ -140,7 +127,6 @@ async function updatePublicStats() {
 ===================================== */
 
 async function loadData() {
-
   $("categoryGrid").innerHTML =
     '<div class="loading">جاري تحميل الأقسام...</div>';
 
@@ -148,7 +134,6 @@ async function loadData() {
     '<div class="loading">جاري تحميل الخدمات...</div>';
 
   try {
-
     const [categoryResult, linkResult] =
       await Promise.all([
 
@@ -168,54 +153,49 @@ async function loadData() {
       ]);
 
     if (categoryResult.error) {
-
       throw new Error(
         "خطأ الأقسام: " +
         categoryResult.error.message
       );
-
     }
 
     if (linkResult.error) {
-
       throw new Error(
         "خطأ الروابط: " +
         linkResult.error.message
       );
-
     }
 
     categories = (categoryResult.data || []).map(item => ({
-
       id: item.id,
       name: item.name_ar,
       icon: item.icon || "📌"
-
     }));
 
     services = (linkResult.data || []).map(item => ({
-
       id: item.id,
       category: item.category_id,
       name: item.title,
       description: item.description || "",
       source: item.source || "Gaza Hub",
       url: item.url
-
     }));
 
-    $("categoryCount").textContent =
-      categories.length;
+    if ($("categoryCount")) {
+      $("categoryCount").textContent =
+        categories.length;
+    }
 
-    $("serviceCount").textContent =
-      services.length;
+    if ($("serviceCount")) {
+      $("serviceCount").textContent =
+        services.length;
+    }
 
     renderCategories();
     renderFilters();
     renderServices();
 
   } catch (error) {
-
     console.error("Gaza Hub Error:", error);
 
     $("categoryGrid").innerHTML =
@@ -227,7 +207,6 @@ async function loadData() {
       '<div class="empty">' +
       escapeHTML(error.message) +
       '</div>';
-
   }
 }
 
@@ -236,14 +215,10 @@ async function loadData() {
 ===================================== */
 
 function renderCategories() {
-
   if (!categories.length) {
-
     $("categoryGrid").innerHTML =
       '<div class="empty">لا توجد أقسام حالياً.</div>';
-
     return;
-
   }
 
   $("categoryGrid").innerHTML =
@@ -269,7 +244,6 @@ function renderCategories() {
       </div>
 
     `).join("");
-
 }
 
 /* =====================================
@@ -277,7 +251,6 @@ function renderCategories() {
 ===================================== */
 
 function renderFilters() {
-
   $("filters").innerHTML = `
 
     <button
@@ -303,7 +276,6 @@ function renderFilters() {
     </button>
 
   `).join("");
-
 }
 
 /* =====================================
@@ -311,7 +283,6 @@ function renderFilters() {
 ===================================== */
 
 function renderServices() {
-
   const searchInput = $("searchInput");
 
   const query = searchInput
@@ -332,19 +303,15 @@ function renderServices() {
 
     return matchesCategory &&
       searchable.includes(query);
-
   });
 
   if (!results.length) {
-
     $("servicesGrid").innerHTML = `
       <div class="empty">
         لم يتم العثور على روابط مطابقة لبحثك.
       </div>
     `;
-
     return;
-
   }
 
   $("servicesGrid").innerHTML =
@@ -358,25 +325,20 @@ function renderServices() {
       let safeURL = "#";
 
       try {
-
         const parsedURL = new URL(service.url);
 
         if (
           parsedURL.protocol === "http:" ||
           parsedURL.protocol === "https:"
         ) {
-
           safeURL = escapeHTML(parsedURL.href);
-
         }
 
       } catch (error) {
-
         console.warn(
           "Invalid service URL:",
           service.url
         );
-
       }
 
       return `
@@ -419,7 +381,6 @@ function renderServices() {
       `;
 
     }).join("");
-
 }
 
 /* =====================================
@@ -427,13 +388,11 @@ function renderServices() {
 ===================================== */
 
 function selectCategory(id) {
-
   selectedCategory = id;
 
   renderCategories();
   renderFilters();
   renderServices();
-
 }
 
 /* =====================================
@@ -441,19 +400,71 @@ function selectCategory(id) {
 ===================================== */
 
 function searchServices() {
-
   renderServices();
 
   const section = $("services");
 
   if (section) {
-
     section.scrollIntoView({
       behavior: "smooth"
     });
-
   }
+}
 
+/* =====================================
+   CLICK TRACKING
+   REGISTER BEFORE OPENING LINK
+===================================== */
+
+function setupClickTracking() {
+
+  $("servicesGrid").addEventListener(
+    "click",
+    async event => {
+
+      const link = event.target.closest(
+        "a[data-link-id]"
+      );
+
+      if (!link) return;
+
+      const linkId = Number(link.dataset.linkId);
+
+      if (!Number.isInteger(linkId)) {
+        console.error(
+          "Invalid link ID:",
+          link.dataset.linkId
+        );
+        return;
+      }
+
+      // منع الفتح المباشر حتى نحاول تسجيل النقرة
+      event.preventDefault();
+
+      // فتح نافذة فارغة فوراً لتجنب حظر النوافذ المنبثقة
+      const popup = window.open(
+        "about:blank",
+        "_blank"
+      );
+
+      if (popup) {
+        popup.opener = null;
+      }
+
+      const recorded = await recordLinkClick(linkId);
+
+      if (popup) {
+        popup.location.href = link.href;
+      } else if (recorded) {
+        // إذا منع المتصفح النافذة المنبثقة
+        window.location.href = link.href;
+      } else {
+        // إذا فشل التسجيل، لا نمنع المستخدم من زيارة الخدمة
+        window.location.href = link.href;
+      }
+
+    }
+  );
 }
 
 /* =====================================
@@ -471,35 +482,28 @@ document.addEventListener("DOMContentLoaded", () => {
       '<div class="empty">تعذر تشغيل قاعدة البيانات.</div>';
 
     return;
-
   }
 
   if ($("year")) {
-
     $("year").textContent =
       new Date().getFullYear();
-
   }
 
   if ($("searchInput")) {
-
     $("searchInput").addEventListener(
       "input",
       renderServices
     );
-
   }
 
   if ($("searchBtn")) {
-
     $("searchBtn").addEventListener(
       "click",
       searchServices
     );
-
   }
 
-  // تسجيل كل تحميل جديد للموقع
+  // تسجيل الزيارة
   recordVisit();
 
   // تحميل الإحصائيات
@@ -510,25 +514,8 @@ document.addEventListener("DOMContentLoaded", () => {
     updatePublicStats();
   }, 30000);
 
-  // تسجيل النقرات على روابط الخدمات
-  $("servicesGrid").addEventListener(
-    "click",
-    event => {
-
-      const link = event.target.closest(
-        "a[data-link-id]"
-      );
-
-      if (!link) return;
-
-      const linkId = link.dataset.linkId;
-
-      if (linkId) {
-        recordLinkClick(linkId);
-      }
-
-    }
-  );
+  // تشغيل نظام تسجيل النقرات
+  setupClickTracking();
 
   // تحميل الأقسام والروابط
   loadData();
