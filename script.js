@@ -1,4 +1,3 @@
-
 /* =====================================
    GAZA HUB - DATABASE CONNECTION
 ===================================== */
@@ -44,12 +43,18 @@ function escapeHTML(value) {
 
 async function recordVisit() {
   try {
+    if (sessionStorage.getItem("gaza_hub_visit_recorded")) {
+      await updatePublicStats();
+      return;
+    }
+
     const { error } = await db
       .from("site_visits")
       .insert({});
 
     if (error) throw error;
 
+    sessionStorage.setItem("gaza_hub_visit_recorded", "1");
     console.log("Gaza Hub: Visit recorded");
 
     await updatePublicStats();
@@ -67,43 +72,24 @@ async function recordLinkClick(linkId) {
   try {
     console.log("Starting click tracking:", linkId);
 
-    const { data, error } = await db
+    const { error } = await db
       .from("link_clicks")
       .insert({
         link_id: Number(linkId)
-      })
-      .select();
+      });
 
     if (error) {
       console.error("Supabase click error:", error);
-
-      alert(
-        "فشل تسجيل النقرة:\n" +
-        error.message
-      );
-
       return false;
     }
 
-    console.log(
-      "Gaza Hub: Click recorded successfully",
-      data
-    );
+    console.log("Gaza Hub: Click recorded successfully");
 
     await updatePublicStats();
-
-    alert("تم تسجيل النقرة بنجاح ✅");
-
     return true;
 
   } catch (error) {
     console.error("Click tracking error:", error);
-
-    alert(
-      "حدث خطأ أثناء التسجيل:\n" +
-      error.message
-    );
-
     return false;
   }
 }
