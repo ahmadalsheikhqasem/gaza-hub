@@ -80,6 +80,7 @@ async function recordLinkClick(linkId) {
 
     if (error) {
       console.error("Supabase click error:", error);
+      alert("فشل تسجيل النقرة:\n" + error.message);
       return false;
     }
 
@@ -90,6 +91,7 @@ async function recordLinkClick(linkId) {
 
   } catch (error) {
     console.error("Click tracking error:", error);
+    alert("خطأ غير متوقع:\n" + error.message);
     return false;
   }
 }
@@ -439,13 +441,15 @@ function setupClickTracking() {
       const linkId = Number(link.dataset.linkId);
 
       if (!Number.isInteger(linkId) || linkId <= 0) {
-        console.error("Invalid link ID:", link.dataset.linkId);
+        alert("خطأ: رقم الرابط غير صالح: " + link.dataset.linkId);
         return;
       }
 
       const destination = link.href;
 
       event.preventDefault();
+
+      alert("جارٍ تسجيل النقرة للرابط: " + linkId);
 
       const popup = window.open(
         "about:blank",
@@ -456,7 +460,10 @@ function setupClickTracking() {
         popup.opener = null;
       }
 
-      await recordLinkClick(linkId);
+      const ok = await recordLinkClick(linkId);
+      if (!ok) {
+        alert("فشل تسجيل النقرة من المتصفح");
+      }
 
       if (popup) {
         popup.location.href = destination;
