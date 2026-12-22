@@ -1,0 +1,21 @@
+
+{
+  "name": "Gaza Hub | مركز غزة الرقمي",
+  "short_name": "Gaza Hub",
+  "description": "دليلك الرقمي إلى الخدمات والروابط الإلكترونية في قطاع غزة.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f8fc",
+  "theme_color": "#082653",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
