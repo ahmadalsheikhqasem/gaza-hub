@@ -12,7 +12,6 @@
 
   <title>Gaza Hub | مركز غزة الرقمي</title>
 
-  <!-- Favicon -->
   <link rel="icon" type="image/png" href="logo.png">
 
   <!-- PWA -->
@@ -26,8 +25,155 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <!-- CSS -->
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
+
+  <!-- Forms Design -->
+  <style>
+    .gh-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(3, 15, 35, .75);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .gh-modal.active {
+      display: flex;
+    }
+
+    .gh-modal-content {
+      background: #fff;
+      color: #172b45;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      padding: 25px;
+      position: relative;
+      box-shadow: 0 15px 50px rgba(0,0,0,.2);
+    }
+
+    .gh-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+
+    .gh-modal-header h2 {
+      font-size: 21px;
+      color: #082653;
+      margin: 0;
+    }
+
+    .gh-close {
+      border: 0;
+      background: #edf2f8;
+      color: #082653;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .gh-form-group {
+      margin-bottom: 14px;
+    }
+
+    .gh-form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .gh-form-group input,
+    .gh-form-group select,
+    .gh-form-group textarea {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #dce4ee;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #f9fbfd;
+      color: #172b45;
+      outline: none;
+    }
+
+    .gh-form-group input:focus,
+    .gh-form-group select:focus,
+    .gh-form-group textarea:focus {
+      border-color: #2874c7;
+      background: #fff;
+    }
+
+    .gh-form-group textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .gh-submit {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 13px;
+      background: #082653;
+      color: white;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .gh-submit:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .gh-message {
+      display: none;
+      margin-top: 13px;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .gh-message.success {
+      display: block;
+      background: #e8f8ef;
+      color: #16733d;
+    }
+
+    .gh-message.error {
+      display: block;
+      background: #fff0f0;
+      color: #b42318;
+    }
+
+    body.gh-modal-open {
+      overflow: hidden;
+    }
+
+    @media (max-width: 480px) {
+      .gh-modal {
+        padding: 12px;
+      }
+
+      .gh-modal-content {
+        padding: 18px;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -139,25 +285,13 @@
     <section class="section container" id="categories">
 
       <div class="section-heading">
-
-        <span class="section-label">
-          ✦ تصفح حسب المجال
-        </span>
-
+        <span class="section-label">✦ تصفح حسب المجال</span>
         <h2>اكتشف أقسام المنصة</h2>
-
-        <p>
-          اختر المجال الذي تبحث عنه للوصول إلى الخدمات المناسبة.
-        </p>
-
+        <p>اختر المجال الذي تبحث عنه للوصول إلى الخدمات المناسبة.</p>
       </div>
 
       <div id="categoryGrid" class="category-grid">
-
-        <div class="loading">
-          جاري تحميل الأقسام...
-        </div>
-
+        <div class="loading">جاري تحميل الأقسام...</div>
       </div>
 
     </section>
@@ -166,27 +300,15 @@
     <section class="section container" id="services">
 
       <div class="section-heading">
-
-        <span class="section-label">
-          ✦ دليلك للخدمات
-        </span>
-
+        <span class="section-label">✦ دليلك للخدمات</span>
         <h2>الروابط والخدمات</h2>
-
-        <p>
-          مجموعة من الروابط الإلكترونية المهمة في مكان واحد.
-        </p>
-
+        <p>مجموعة من الروابط الإلكترونية المهمة في مكان واحد.</p>
       </div>
 
       <div id="filters" class="filters"></div>
 
       <div id="servicesGrid" class="services-grid">
-
-        <div class="loading">
-          جاري تحميل الخدمات...
-        </div>
-
+        <div class="loading">جاري تحميل الخدمات...</div>
       </div>
 
     </section>
@@ -195,17 +317,9 @@
     <section class="section container" id="publicStatistics">
 
       <div class="section-heading">
-
-        <span class="section-label">
-          📊 أرقام المنصة
-        </span>
-
+        <span class="section-label">📊 أرقام المنصة</span>
         <h2>Gaza Hub بالأرقام</h2>
-
-        <p>
-          نعمل على تسهيل الوصول إلى الخدمات الرقمية.
-        </p>
-
+        <p>نعمل على تسهيل الوصول إلى الخدمات الرقمية.</p>
       </div>
 
       <div class="stats public-stats">
@@ -240,9 +354,12 @@
           <p>ساهم في تطوير المنصة باقتراح خدمة جديدة.</p>
         </div>
 
-        <a href="#suggest-service" class="visitor-button">
+        <button
+          type="button"
+          class="visitor-button"
+          data-open-modal="suggestionModal">
           اقترح خدمة
-        </a>
+        </button>
 
       </div>
 
@@ -255,13 +372,192 @@
           <p>ساعدنا في تحديث الروابط وتحسين الخدمات.</p>
         </div>
 
-        <a href="#report-link" class="visitor-button">
+        <button
+          type="button"
+          class="visitor-button"
+          data-open-modal="reportModal">
           الإبلاغ عن رابط
-        </a>
+        </button>
 
       </div>
 
     </section>
+
+    <!-- SUGGESTION MODAL -->
+    <div
+      class="gh-modal"
+      id="suggestionModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="suggestionTitle">
+
+      <div class="gh-modal-content">
+
+        <div class="gh-modal-header">
+          <h2 id="suggestionTitle">💡 اقتراح خدمة جديدة</h2>
+          <button type="button" class="gh-close" data-close-modal aria-label="إغلاق">×</button>
+        </div>
+
+        <p>ساعدنا في إضافة خدمات وروابط مفيدة لسكان قطاع غزة.</p>
+
+        <form id="suggestionForm">
+
+          <div class="gh-form-group">
+            <label for="suggestServiceName">اسم الخدمة *</label>
+            <input
+              id="suggestServiceName"
+              name="service_name"
+              type="text"
+              maxlength="150"
+              placeholder="مثال: التسجيل للمساعدات"
+              required>
+          </div>
+
+          <div class="gh-form-group">
+            <label for="suggestCategory">القسم المناسب *</label>
+            <select id="suggestCategory" name="category_name" required>
+              <option value="">اختر القسم</option>
+              <option value="المساعدات الإنسانية">المساعدات الإنسانية</option>
+              <option value="الصحة والعلاج">الصحة والعلاج</option>
+              <option value="التعليم والمنح">التعليم والمنح</option>
+              <option value="الوظائف والتشغيل">الوظائف والتشغيل</option>
+              <option value="الخدمات الحكومية">الخدمات الحكومية</option>
+              <option value="الاتصالات والإنترنت">الاتصالات والإنترنت</option>
+              <option value="الأسواق والخدمات">الأسواق والخدمات</option>
+              <option value="الأخبار والإعلانات">الأخبار والإعلانات</option>
+            </select>
+          </div>
+
+          <div class="gh-form-group">
+            <label for="suggestUrl">رابط الخدمة *</label>
+            <input
+              id="suggestUrl"
+              name="service_url"
+              type="url"
+              maxlength="1000"
+              placeholder="https://example.com"
+              required>
+          </div>
+
+          <div class="gh-form-group">
+            <label for="suggestOrganization">اسم المؤسسة أو الجهة</label>
+            <input
+              id="suggestOrganization"
+              name="organization_name"
+              type="text"
+              maxlength="150"
+              placeholder="اسم المؤسسة (اختياري)">
+          </div>
+
+          <div class="gh-form-group">
+            <label for="suggestSubmitter">اسمك</label>
+            <input
+              id="suggestSubmitter"
+              name="submitter_name"
+              type="text"
+              maxlength="100"
+              placeholder="اسمك (اختياري)">
+          </div>
+
+          <div class="gh-form-group">
+            <label for="suggestNotes">ملاحظات إضافية</label>
+            <textarea
+              id="suggestNotes"
+              name="notes"
+              maxlength="1000"
+              placeholder="اكتب أي معلومات إضافية (اختياري)"></textarea>
+          </div>
+
+          <button type="submit" class="gh-submit">
+            إرسال الاقتراح
+          </button>
+
+          <div
+            id="suggestionMessage"
+            class="gh-message"
+            role="status"
+            aria-live="polite"></div>
+
+        </form>
+
+      </div>
+    </div>
+
+    <!-- REPORT MODAL -->
+    <div
+      class="gh-modal"
+      id="reportModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reportTitle">
+
+      <div class="gh-modal-content">
+
+        <div class="gh-modal-header">
+          <h2 id="reportTitle">⚠️ الإبلاغ عن رابط</h2>
+          <button type="button" class="gh-close" data-close-modal aria-label="إغلاق">×</button>
+        </div>
+
+        <p>أخبرنا عن الرابط الذي لا يعمل حتى نتمكن من مراجعته.</p>
+
+        <form id="reportForm">
+
+          <div class="gh-form-group">
+            <label for="reportServiceName">اسم الخدمة *</label>
+            <input
+              id="reportServiceName"
+              name="service_name"
+              type="text"
+              maxlength="150"
+              placeholder="اسم الخدمة أو المؤسسة"
+              required>
+          </div>
+
+          <div class="gh-form-group">
+            <label for="reportUrl">الرابط المعطّل *</label>
+            <input
+              id="reportUrl"
+              name="service_url"
+              type="url"
+              maxlength="1000"
+              placeholder="https://example.com"
+              required>
+          </div>
+
+          <div class="gh-form-group">
+            <label for="reportDetails">ما المشكلة؟ *</label>
+            <textarea
+              id="reportDetails"
+              name="report_details"
+              maxlength="1000"
+              placeholder="مثلاً: الصفحة لا تفتح أو الرابط يحوّل إلى صفحة أخرى."
+              required></textarea>
+          </div>
+
+          <div class="gh-form-group">
+            <label for="reportSubmitter">اسمك</label>
+            <input
+              id="reportSubmitter"
+              name="submitter_name"
+              type="text"
+              maxlength="100"
+              placeholder="اسمك (اختياري)">
+          </div>
+
+          <button type="submit" class="gh-submit">
+            إرسال البلاغ
+          </button>
+
+          <div
+            id="reportMessage"
+            class="gh-message"
+            role="status"
+            aria-live="polite"></div>
+
+        </form>
+
+      </div>
+    </div>
 
     <!-- ABOUT -->
     <section class="about" id="about">
@@ -340,7 +636,53 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <!-- MAIN JAVASCRIPT -->
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
+
+  <!-- MODAL CONTROLS -->
+  <script>
+    document.querySelectorAll("[data-open-modal]").forEach(button => {
+      button.addEventListener("click", () => {
+        const modal = document.getElementById(
+          button.dataset.openModal
+        );
+
+        if (modal) {
+          modal.classList.add("active");
+          document.body.classList.add("gh-modal-open");
+        }
+      });
+    });
+
+    function closeGhModal(modal) {
+      modal.classList.remove("active");
+
+      if (!document.querySelector(".gh-modal.active")) {
+        document.body.classList.remove("gh-modal-open");
+      }
+    }
+
+    document.querySelectorAll(".gh-modal").forEach(modal => {
+      modal.querySelectorAll("[data-close-modal]").forEach(button => {
+        button.addEventListener("click", () => {
+          closeGhModal(modal);
+        });
+      });
+
+      modal.addEventListener("click", event => {
+        if (event.target === modal) {
+          closeGhModal(modal);
+        }
+      });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        document.querySelectorAll(".gh-modal.active").forEach(modal => {
+          closeGhModal(modal);
+        });
+      }
+    });
+  </script>
 
 </body>
 </html>
