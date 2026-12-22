@@ -113,24 +113,31 @@ async function recordVisit() {
 
 async function recordLinkClick(linkId) {
   try {
-    console.log("Starting click tracking:", linkId);
+    const id = Number(linkId);
 
-    const { data, error } = await db
+    if (!Number.isInteger(id) || id <= 0) {
+      console.error("Invalid link ID:", linkId);
+      return false;
+    }
+
+    const { error } = await db
       .from("link_clicks")
       .insert({
-        link_id: Number(linkId)
-      })
-      .select();
+        link_id: id
+      });
 
     if (error) {
-      console.error("Supabase click error:", error);
+      console.error(
+        "Supabase click error:",
+        error.message
+      );
 
       return false;
     }
 
     console.log(
       "Gaza Hub: Click recorded successfully",
-      data
+      id
     );
 
     await updatePublicStats();
@@ -489,7 +496,10 @@ function setupClickTracking() {
       const linkId = Number(link.dataset.linkId);
 
       if (!Number.isInteger(linkId) || linkId <= 0) {
-        console.error("Invalid link ID:", link.dataset.linkId);
+        console.error(
+          "Invalid link ID:",
+          link.dataset.linkId
+        );
         return;
       }
 
@@ -714,7 +724,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  /* Suggestion Form */
   if ($("suggestionForm")) {
     $("suggestionForm").addEventListener(
       "submit",
@@ -722,7 +731,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  /* Report Form */
   if ($("reportForm")) {
     $("reportForm").addEventListener(
       "submit",
