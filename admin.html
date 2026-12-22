@@ -21,7 +21,7 @@ header{
  align-items:center;flex-wrap:wrap;gap:12px;
 }
 header h2{margin:0;font-size:21px}
-.container{max-width:1050px;margin:25px auto;padding:15px}
+.container{max-width:1100px;margin:25px auto;padding:15px}
 .card{
  background:white;padding:22px;border-radius:15px;
  margin-bottom:20px;box-shadow:0 3px 15px #0000000d;
@@ -43,6 +43,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 button.danger{background:#dc3545}
 button.gray{background:#64748b}
 button.green{background:#16834a}
+button.orange{background:#d97706}
 .hidden{display:none!important}
 .message{padding:12px;border-radius:8px;margin:10px 0}
 .error{background:#fee2e2;color:#991b1b}
@@ -52,8 +53,8 @@ button.green{background:#16834a}
  padding:15px;margin:12px 0;overflow-wrap:anywhere;
 }
 .item h4{margin:0 0 8px}
-.item a{color:#1769aa}
-.actions{margin-top:12px}
+.item a{color:#1769aa;word-break:break-all}
+.actions{margin-top:12px;display:flex;flex-wrap:wrap;gap:5px}
 small{color:#64748b}
 .stats{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
@@ -67,12 +68,37 @@ small{color:#64748b}
 .stat span{font-size:13px;color:#475569}
 hr{border:0;border-top:1px solid #e2e8f0;margin:22px 0}
 label{font-weight:bold;font-size:14px}
-.status{font-size:13px;margin-top:8px}
+.status{
+ display:inline-block;font-size:12px;
+ padding:6px 10px;border-radius:20px;
+ background:#e2e8f0;color:#334155;
+ margin-top:8px;
+}
+.status.pending{background:#fef3c7;color:#92400e}
+.status.approved,.status.resolved{background:#dcfce7;color:#166534}
+.status.rejected{background:#fee2e2;color:#991b1b}
+.status.reviewing{background:#dbeafe;color:#1e40af}
+.section-count{
+ display:inline-block;background:#eaf2ff;
+ color:#1769aa;padding:5px 10px;
+ border-radius:20px;font-size:13px;
+ margin-right:5px;
+}
+.filter-row{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+.empty{
+ text-align:center;padding:25px;color:#64748b;
+ background:#f8fafc;border-radius:10px;
+}
+.item p{line-height:1.7}
 @media(max-width:500px){
  .container{padding:10px;margin:12px auto}
  .card{padding:16px}
  header h2{font-size:18px}
  button{padding:11px 13px}
+ .filter-row{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -107,6 +133,7 @@ label{font-weight:bold;font-size:14px}
 <!-- لوحة التحكم -->
 <section id="dashboard" class="hidden">
 
+ <!-- الإحصائيات -->
  <div class="card">
   <h3>📊 ملخص المنصة</h3>
   <p>إدارة محتوى مركز غزة الرقمي.</p>
@@ -116,17 +143,30 @@ label{font-weight:bold;font-size:14px}
     <strong id="totalLinks">0</strong>
     <span>إجمالي الروابط</span>
    </div>
+
    <div class="stat">
     <strong id="activeLinks">0</strong>
     <span>الروابط المفعّلة</span>
    </div>
+
    <div class="stat">
     <strong id="totalCategories">0</strong>
     <span>الأقسام</span>
    </div>
+
    <div class="stat">
     <strong id="inactiveLinks">0</strong>
     <span>الروابط المتوقفة</span>
+   </div>
+
+   <div class="stat">
+    <strong id="pendingSuggestions">0</strong>
+    <span>اقتراحات معلّقة</span>
+   </div>
+
+   <div class="stat">
+    <strong id="pendingReports">0</strong>
+    <span>بلاغات معلّقة</span>
    </div>
   </div>
  </div>
@@ -140,26 +180,21 @@ label{font-weight:bold;font-size:14px}
    <input type="hidden" id="categoryId">
 
    <label>اسم القسم بالعربية</label>
-   <input id="categoryNameAr" required
-    placeholder="مثال: المساعدات الإنسانية">
+   <input id="categoryNameAr" required placeholder="مثال: المساعدات الإنسانية">
 
    <label>اسم القسم بالإنجليزية</label>
-   <input id="categoryNameEn" required
-    placeholder="Humanitarian Aid">
+   <input id="categoryNameEn" required placeholder="Humanitarian Aid">
 
    <label>أيقونة القسم (Emoji)</label>
    <input id="categoryIcon" placeholder="مثال: ❤️">
 
    <label>وصف القسم</label>
-   <textarea id="categoryDescription"
-    placeholder="اكتب وصفاً مختصراً للقسم"></textarea>
+   <textarea id="categoryDescription" placeholder="اكتب وصفاً مختصراً للقسم"></textarea>
 
    <label>ترتيب القسم</label>
    <input type="number" id="categoryOrder" value="1" min="0">
 
-   <button type="submit" class="green" id="categorySaveBtn">
-    حفظ القسم
-   </button>
+   <button type="submit" class="green" id="categorySaveBtn">حفظ القسم</button>
 
    <button type="button" id="cancelCategoryEdit" class="gray hidden">
     إلغاء التعديل
@@ -167,7 +202,6 @@ label{font-weight:bold;font-size:14px}
   </form>
 
   <div id="categoryMessage"></div>
-
   <hr>
 
   <h3>الأقسام الحالية</h3>
@@ -204,6 +238,7 @@ label{font-weight:bold;font-size:14px}
    </label>
 
    <button type="submit" class="green">حفظ الرابط</button>
+
    <button type="button" id="cancelEdit" class="gray hidden">
     إلغاء التعديل
    </button>
@@ -216,19 +251,88 @@ label{font-weight:bold;font-size:14px}
  <div class="card">
   <h3>📚 الروابط المسجلة</h3>
 
-  <input type="search" id="linkSearch"
-   placeholder="ابحث عن رابط أو مؤسسة...">
+  <input type="search" id="linkSearch" placeholder="ابحث عن رابط أو مؤسسة...">
 
   <button type="button" id="refreshBtn">تحديث القائمة</button>
 
   <div id="linksList">جاري تحميل الروابط...</div>
  </div>
 
+ <!-- إدارة الاقتراحات -->
+ <div class="card">
+  <h3>
+   💡 إدارة اقتراحات الخدمات
+   <span class="section-count" id="suggestionsCount">0</span>
+  </h3>
+
+  <p>مراجعة الخدمات التي يقترحها زوار المنصة.</p>
+
+  <div class="filter-row">
+   <div>
+    <label>تصفية الاقتراحات</label>
+    <select id="suggestionFilter">
+     <option value="all">جميع الاقتراحات</option>
+     <option value="pending">معلّقة</option>
+     <option value="approved">مقبولة</option>
+     <option value="rejected">مرفوضة</option>
+    </select>
+   </div>
+
+   <div>
+    <label>بحث</label>
+    <input type="search" id="suggestionSearch" placeholder="ابحث عن خدمة...">
+   </div>
+  </div>
+
+  <button type="button" id="refreshSuggestions" class="gray">
+   تحديث الاقتراحات
+  </button>
+
+  <div id="suggestionsList">جاري تحميل الاقتراحات...</div>
+ </div>
+
+ <!-- إدارة البلاغات -->
+ <div class="card">
+  <h3>
+   🚨 إدارة بلاغات الروابط
+   <span class="section-count" id="reportsCount">0</span>
+  </h3>
+
+  <p>مراجعة البلاغات المقدمة من زوار المنصة.</p>
+
+  <div class="filter-row">
+   <div>
+    <label>تصفية البلاغات</label>
+    <select id="reportFilter">
+     <option value="all">جميع البلاغات</option>
+     <option value="pending">معلّقة</option>
+     <option value="reviewing">قيد المراجعة</option>
+     <option value="resolved">تمت المعالجة</option>
+     <option value="rejected">مرفوضة</option>
+    </select>
+   </div>
+
+   <div>
+    <label>بحث</label>
+    <input type="search" id="reportSearch" placeholder="ابحث عن بلاغ...">
+   </div>
+  </div>
+
+  <button type="button" id="refreshReports" class="gray">
+   تحديث البلاغات
+  </button>
+
+  <div id="reportsList">جاري تحميل البلاغات...</div>
+ </div>
+
 </section>
 </div>
 
 <script>
+// =====================================
 // إعداد الاتصال
+// =====================================
+
 const SUPABASE_URL = "https://qmelkgtrmjglmqrefrka.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_vU6io5H-R9znfG-a73n--Q_ameXAV1U";
@@ -244,8 +348,13 @@ const $ = id => document.getElementById(id);
 
 let categoriesCache = [];
 let linksCache = [];
+let suggestionsCache = [];
+let reportsCache = [];
 
+// =====================================
 // رسائل التنبيه
+// =====================================
+
 function showMessage(id,message,type){
  $(id).innerHTML = "";
 
@@ -256,7 +365,10 @@ function showMessage(id,message,type){
  $(id).appendChild(box);
 }
 
-// حماية النصوص عند عرضها
+// =====================================
+// حماية النصوص
+// =====================================
+
 function escapeHTML(value){
  return String(value ?? "").replace(/[&<>"']/g, char => ({
   "&":"&amp;",
@@ -267,7 +379,45 @@ function escapeHTML(value){
  }[char]));
 }
 
+// التحقق من رابط HTTP أو HTTPS
+function safeURL(value){
+ try{
+  const url = new URL(value);
+  if(url.protocol === "http:" || url.protocol === "https:"){
+   return url.href;
+  }
+ }catch(e){}
+ return "";
+}
+
+// =====================================
+// أسماء الحالات
+// =====================================
+
+function statusLabel(status){
+ const labels = {
+  pending:"معلّق",
+  approved:"مقبول",
+  rejected:"مرفوض",
+  reviewing:"قيد المراجعة",
+  resolved:"تمت المعالجة"
+ };
+
+ return labels[status] || status || "غير محدد";
+}
+
+function statusClass(status){
+ const allowed = [
+  "pending","approved","rejected","reviewing","resolved"
+ ];
+
+ return allowed.includes(status) ? status : "pending";
+}
+
+// =====================================
 // التحقق من الجلسة
+// =====================================
+
 async function checkSession(){
  const {data,error} = await db.auth.getSession();
 
@@ -281,7 +431,10 @@ async function checkSession(){
  }
 }
 
+// =====================================
 // الدخول إلى لوحة التحكم
+// =====================================
+
 async function enterDashboard(user){
  if(!user || user.id !== ADMIN_UID){
   await db.auth.signOut();
@@ -291,6 +444,7 @@ async function enterDashboard(user){
    "هذا الحساب غير مخوّل لإدارة الموقع.",
    "error"
   );
+
   return;
  }
 
@@ -300,9 +454,14 @@ async function enterDashboard(user){
 
  await loadCategories();
  await loadLinks();
+ await loadSuggestions();
+ await loadReports();
 }
 
+// =====================================
 // تسجيل الدخول
+// =====================================
+
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
@@ -328,13 +487,19 @@ $("loginForm").addEventListener("submit",async e=>{
  await enterDashboard(data.user);
 });
 
+// =====================================
 // تسجيل الخروج
+// =====================================
+
 $("logoutBtn").addEventListener("click",async()=>{
  await db.auth.signOut();
  location.reload();
 });
 
+// =====================================
 // تحميل الأقسام
+// =====================================
+
 async function loadCategories(){
  $("categoriesList").textContent = "جاري تحميل الأقسام...";
 
@@ -397,14 +562,11 @@ function renderCategoriesList(){
    <small>الترتيب: ${escapeHTML(category.sort_order)}</small>
 
    <div class="actions">
-    <button data-action="edit-category"
-     data-id="${escapeHTML(category.id)}">
+    <button data-action="edit-category" data-id="${escapeHTML(category.id)}">
      تعديل
     </button>
 
-    <button class="danger"
-     data-action="delete-category"
-     data-id="${escapeHTML(category.id)}">
+    <button class="danger" data-action="delete-category" data-id="${escapeHTML(category.id)}">
      حذف
     </button>
    </div>
@@ -412,7 +574,10 @@ function renderCategoriesList(){
  `).join("");
 }
 
+// =====================================
 // إضافة أو تعديل قسم
+// =====================================
+
 $("categoryForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
@@ -436,24 +601,15 @@ $("categoryForm").addEventListener("submit",async e=>{
  let result;
 
  if(id){
-  result = await db
-   .from("categories")
-   .update(record)
-   .eq("id",id);
+  result = await db.from("categories").update(record).eq("id",id);
  }else{
-  result = await db
-   .from("categories")
-   .insert(record);
+  result = await db.from("categories").insert(record);
  }
 
  $("categorySaveBtn").disabled = false;
 
  if(result.error){
-  showMessage(
-   "categoryMessage",
-   "تعذر حفظ القسم: " + result.error.message,
-   "error"
-  );
+  showMessage("categoryMessage","تعذر حفظ القسم: " + result.error.message,"error");
   return;
  }
 
@@ -468,11 +624,8 @@ $("categoryForm").addEventListener("submit",async e=>{
 });
 
 // تعديل قسم
-async function editCategory(id){
- const category = categoriesCache.find(
-  c=>String(c.id)===String(id)
- );
-
+function editCategory(id){
+ const category = categoriesCache.find(c=>String(c.id)===String(id));
  if(!category) return;
 
  $("categoryId").value = category.id;
@@ -488,7 +641,6 @@ async function editCategory(id){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-// إعادة نموذج القسم
 function resetCategoryForm(){
  $("categoryForm").reset();
  $("categoryId").value = "";
@@ -499,12 +651,9 @@ function resetCategoryForm(){
 
 $("cancelCategoryEdit").addEventListener("click",resetCategoryForm);
 
-// حذف قسم مع التأكد من عدم وجود روابط مرتبطة
+// حذف قسم
 async function deleteCategory(id){
- const category = categoriesCache.find(
-  c=>String(c.id)===String(id)
- );
-
+ const category = categoriesCache.find(c=>String(c.id)===String(id));
  if(!category) return;
 
  const {count,error:countError} = await db
@@ -518,20 +667,13 @@ async function deleteCategory(id){
  }
 
  if(count > 0){
-  alert(
-   "لا يمكن حذف هذا القسم لأنه يحتوي على " +
-   count +
-   " رابط مرتبط به. انقل الروابط إلى قسم آخر أولاً."
-  );
+  alert("لا يمكن حذف هذا القسم لأنه يحتوي على روابط مرتبطة به.");
   return;
  }
 
  if(!confirm("هل تريد حذف القسم: "+category.name_ar+"؟")) return;
 
- const {error} = await db
-  .from("categories")
-  .delete()
-  .eq("id",id);
+ const {error} = await db.from("categories").delete().eq("id",id);
 
  if(error){
   alert("تعذر حذف القسم: " + error.message);
@@ -542,23 +684,20 @@ async function deleteCategory(id){
  await loadCategories();
 }
 
-// أحداث أزرار الأقسام
 $("categoriesList").addEventListener("click",e=>{
  const button = e.target.closest("button[data-action]");
  if(!button) return;
 
  const id = button.dataset.id;
 
- if(button.dataset.action==="edit-category"){
-  editCategory(id);
- }
-
- if(button.dataset.action==="delete-category"){
-  deleteCategory(id);
- }
+ if(button.dataset.action==="edit-category") editCategory(id);
+ if(button.dataset.action==="delete-category") deleteCategory(id);
 });
 
+// =====================================
 // تحميل الروابط
+// =====================================
+
 async function loadLinks(){
  $("linksList").textContent = "جاري تحميل الروابط...";
 
@@ -573,12 +712,10 @@ async function loadLinks(){
  }
 
  linksCache = data || [];
-
  updateStats();
  renderLinks();
 }
 
-// الإحصائيات
 function updateStats(){
  $("totalLinks").textContent = linksCache.length;
 
@@ -591,12 +728,8 @@ function updateStats(){
  $("totalCategories").textContent = categoriesCache.length;
 }
 
-// اسم القسم
 function getCategoryName(id){
- const category = categoriesCache.find(
-  c=>String(c.id)===String(id)
- );
-
+ const category = categoriesCache.find(c=>String(c.id)===String(id));
  return category ? category.name_ar : "غير معروف";
 }
 
@@ -616,55 +749,47 @@ function renderLinks(){
  });
 
  if(!filtered.length){
-  box.textContent = "لا توجد روابط مطابقة.";
+  box.innerHTML = '<div class="empty">لا توجد روابط مطابقة.</div>';
   return;
  }
 
- box.innerHTML = filtered.map(link=>`
-  <div class="item">
-   <h4>${escapeHTML(link.title)}</h4>
+ box.innerHTML = filtered.map(link=>{
+  const safeLink = safeURL(link.url);
 
-   <p>${escapeHTML(link.description || "")}</p>
+  return `
+   <div class="item">
+    <h4>${escapeHTML(link.title)}</h4>
+    <p>${escapeHTML(link.description || "")}</p>
+    <p><small>القسم: ${escapeHTML(getCategoryName(link.category_id))}</small></p>
 
-   <p>
-    <small>القسم: ${escapeHTML(getCategoryName(link.category_id))}</small>
-   </p>
+    <p>
+     ${safeLink
+      ? `<a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer">فتح الرابط</a>`
+      : "رابط غير صالح"}
+    </p>
 
-   <p>
-    <a href="${escapeHTML(link.url)}"
-     target="_blank" rel="noopener noreferrer">
-     فتح الرابط
-    </a>
-   </p>
+    <p>${link.is_active ? "🟢 مفعّل ومنشور" : "🔴 متوقف"}</p>
 
-   <p>${link.is_active ? "🟢 مفعّل ومنشور" : "🔴 متوقف"}</p>
+    <div class="actions">
+     <button data-action="edit-link" data-id="${escapeHTML(link.id)}">تعديل</button>
 
-   <div class="actions">
-    <button data-action="edit-link"
-     data-id="${escapeHTML(link.id)}">
-     تعديل
-    </button>
+     <button class="gray" data-action="toggle-link" data-id="${escapeHTML(link.id)}">
+      ${link.is_active ? "إيقاف النشر" : "تفعيل النشر"}
+     </button>
 
-    <button class="gray"
-     data-action="toggle-link"
-     data-id="${escapeHTML(link.id)}">
-     ${link.is_active ? "إيقاف النشر" : "تفعيل النشر"}
-    </button>
-
-    <button class="danger"
-     data-action="delete-link"
-     data-id="${escapeHTML(link.id)}">
-     حذف
-    </button>
+     <button class="danger" data-action="delete-link" data-id="${escapeHTML(link.id)}">حذف</button>
+    </div>
    </div>
-  </div>
- `).join("");
+  `;
+ }).join("");
 }
 
-// البحث
 $("linkSearch").addEventListener("input",renderLinks);
 
+// =====================================
 // إضافة أو تعديل رابط
+// =====================================
+
 $("linkForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
@@ -684,25 +809,21 @@ $("linkForm").addEventListener("submit",async e=>{
   return;
  }
 
+ if(!safeURL(record.url)){
+  showMessage("formMessage","أدخل رابطاً صحيحاً يبدأ بـ http أو https.","error");
+  return;
+ }
+
  let result;
 
  if(id){
-  result = await db
-   .from("links")
-   .update(record)
-   .eq("id",id);
+  result = await db.from("links").update(record).eq("id",id);
  }else{
-  result = await db
-   .from("links")
-   .insert(record);
+  result = await db.from("links").insert(record);
  }
 
  if(result.error){
-  showMessage(
-   "formMessage",
-   "تعذر الحفظ: " + result.error.message,
-   "error"
-  );
+  showMessage("formMessage","تعذر الحفظ: " + result.error.message,"error");
   return;
  }
 
@@ -714,10 +835,7 @@ $("linkForm").addEventListener("submit",async e=>{
 
 // تعديل رابط
 function editLink(id){
- const link = linksCache.find(
-  l=>String(l.id)===String(id)
- );
-
+ const link = linksCache.find(l=>String(l.id)===String(id));
  if(!link) return;
 
  $("linkId").value = link.id;
@@ -738,10 +856,7 @@ function editLink(id){
 async function deleteLink(id){
  if(!confirm("هل أنت متأكد من حذف هذا الرابط؟")) return;
 
- const {error} = await db
-  .from("links")
-  .delete()
-  .eq("id",id);
+ const {error} = await db.from("links").delete().eq("id",id);
 
  if(error){
   alert("تعذر الحذف: " + error.message);
@@ -754,10 +869,7 @@ async function deleteLink(id){
 
 // تفعيل أو إيقاف الرابط
 async function toggleLink(id){
- const link = linksCache.find(
-  l=>String(l.id)===String(id)
- );
-
+ const link = linksCache.find(l=>String(l.id)===String(id));
  if(!link) return;
 
  const {error} = await db
@@ -773,27 +885,17 @@ async function toggleLink(id){
  await loadLinks();
 }
 
-// أحداث أزرار الروابط
 $("linksList").addEventListener("click",e=>{
  const button = e.target.closest("button[data-action]");
  if(!button) return;
 
  const id = button.dataset.id;
 
- if(button.dataset.action==="edit-link"){
-  editLink(id);
- }
-
- if(button.dataset.action==="delete-link"){
-  deleteLink(id);
- }
-
- if(button.dataset.action==="toggle-link"){
-  toggleLink(id);
- }
+ if(button.dataset.action==="edit-link") editLink(id);
+ if(button.dataset.action==="delete-link") deleteLink(id);
+ if(button.dataset.action==="toggle-link") toggleLink(id);
 });
 
-// إعادة نموذج الرابط
 function resetLinkForm(){
  $("linkForm").reset();
  $("linkId").value = "";
@@ -804,13 +906,330 @@ function resetLinkForm(){
 
 $("cancelEdit").addEventListener("click",resetLinkForm);
 
-// تحديث القوائم
+// =====================================
+// إدارة اقتراحات الخدمات
+// =====================================
+
+async function loadSuggestions(){
+ $("suggestionsList").textContent = "جاري تحميل الاقتراحات...";
+
+ const {data,error} = await db
+  .from("service_suggestions")
+  .select("id,service_name,category_name,service_url,organization_name,submitter_name,notes,status,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  $("suggestionsList").textContent = "تعذر تحميل الاقتراحات: " + error.message;
+  return;
+ }
+
+ suggestionsCache = data || [];
+
+ $("suggestionsCount").textContent = suggestionsCache.length;
+
+ $("pendingSuggestions").textContent =
+  suggestionsCache.filter(item=>(item.status || "pending")==="pending").length;
+
+ renderSuggestions();
+}
+
+function renderSuggestions(){
+ const box = $("suggestionsList");
+ const filter = $("suggestionFilter").value;
+ const search = $("suggestionSearch").value.trim().toLowerCase();
+
+ const filtered = suggestionsCache.filter(item=>{
+  const status = item.status || "pending";
+
+  const matchesStatus = filter==="all" || status===filter;
+
+  const text = [
+   item.service_name,
+   item.category_name,
+   item.organization_name,
+   item.submitter_name,
+   item.notes,
+   item.service_url
+  ].join(" ").toLowerCase();
+
+  return matchesStatus && text.includes(search);
+ });
+
+ if(!filtered.length){
+  box.innerHTML = '<div class="empty">لا توجد اقتراحات في هذه القائمة.</div>';
+  return;
+ }
+
+ box.innerHTML = filtered.map(item=>{
+  const safeLink = safeURL(item.service_url);
+  const status = item.status || "pending";
+
+  return `
+   <div class="item">
+    <h4>💡 ${escapeHTML(item.service_name)}</h4>
+
+    <p><strong>القسم:</strong> ${escapeHTML(item.category_name)}</p>
+    <p><strong>المؤسسة:</strong> ${escapeHTML(item.organization_name || "غير محدد")}</p>
+    <p><strong>اسم المرسل:</strong> ${escapeHTML(item.submitter_name || "غير محدد")}</p>
+    <p><strong>ملاحظات:</strong> ${escapeHTML(item.notes || "لا توجد")}</p>
+
+    <p>
+     <strong>الرابط:</strong>
+     ${safeLink
+      ? `<a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer">فتح الخدمة</a>`
+      : "رابط غير صالح"}
+    </p>
+
+    <p><small>تاريخ الإرسال: ${escapeHTML(item.created_at ? new Date(item.created_at).toLocaleString("ar") : "غير معروف")}</small></p>
+
+    <span class="status ${statusClass(status)}">
+     ${escapeHTML(statusLabel(status))}
+    </span>
+
+    <div class="actions">
+     ${status!=="approved" ? `
+      <button class="green" data-action="approve-suggestion" data-id="${escapeHTML(item.id)}">
+       قبول الاقتراح
+      </button>
+     ` : ""}
+
+     ${status!=="rejected" ? `
+      <button class="danger" data-action="reject-suggestion" data-id="${escapeHTML(item.id)}">
+       رفض الاقتراح
+      </button>
+     ` : ""}
+
+     ${status!=="pending" ? `
+      <button class="gray" data-action="reset-suggestion" data-id="${escapeHTML(item.id)}">
+       إعادته لمعلّق
+      </button>
+     ` : ""}
+    </div>
+   </div>
+  `;
+ }).join("");
+}
+
+// تغيير حالة الاقتراح
+async function updateSuggestionStatus(id,status){
+ const labels = {
+  approved:"قبول هذا الاقتراح؟",
+  rejected:"رفض هذا الاقتراح؟",
+  pending:"إعادة الاقتراح إلى الحالة المعلّقة؟"
+ };
+
+ if(!confirm(labels[status] || "تأكيد تغيير الحالة؟")) return;
+
+ const {error} = await db
+  .from("service_suggestions")
+  .update({status})
+  .eq("id",id);
+
+ if(error){
+  alert("تعذر تحديث الاقتراح: " + error.message);
+  return;
+ }
+
+ await loadSuggestions();
+}
+
+$("suggestionsList").addEventListener("click",e=>{
+ const button = e.target.closest("button[data-action]");
+ if(!button) return;
+
+ const id = button.dataset.id;
+
+ if(button.dataset.action==="approve-suggestion"){
+  updateSuggestionStatus(id,"approved");
+ }
+
+ if(button.dataset.action==="reject-suggestion"){
+  updateSuggestionStatus(id,"rejected");
+ }
+
+ if(button.dataset.action==="reset-suggestion"){
+  updateSuggestionStatus(id,"pending");
+ }
+});
+
+$("suggestionFilter").addEventListener("change",renderSuggestions);
+$("suggestionSearch").addEventListener("input",renderSuggestions);
+
+$("refreshSuggestions").addEventListener("click",loadSuggestions);
+
+// =====================================
+// إدارة بلاغات الروابط
+// =====================================
+
+async function loadReports(){
+ $("reportsList").textContent = "جاري تحميل البلاغات...";
+
+ const {data,error} = await db
+  .from("link_reports")
+  .select("id,service_name,service_url,report_details,submitter_name,status,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  $("reportsList").textContent = "تعذر تحميل البلاغات: " + error.message;
+  return;
+ }
+
+ reportsCache = data || [];
+
+ $("reportsCount").textContent = reportsCache.length;
+
+ $("pendingReports").textContent =
+  reportsCache.filter(item=>(item.status || "pending")==="pending").length;
+
+ renderReports();
+}
+
+function renderReports(){
+ const box = $("reportsList");
+ const filter = $("reportFilter").value;
+ const search = $("reportSearch").value.trim().toLowerCase();
+
+ const filtered = reportsCache.filter(item=>{
+  const status = item.status || "pending";
+
+  const matchesStatus = filter==="all" || status===filter;
+
+  const text = [
+   item.service_name,
+   item.service_url,
+   item.report_details,
+   item.submitter_name
+  ].join(" ").toLowerCase();
+
+  return matchesStatus && text.includes(search);
+ });
+
+ if(!filtered.length){
+  box.innerHTML = '<div class="empty">لا توجد بلاغات في هذه القائمة.</div>';
+  return;
+ }
+
+ box.innerHTML = filtered.map(item=>{
+  const safeLink = safeURL(item.service_url);
+  const status = item.status || "pending";
+
+  return `
+   <div class="item">
+    <h4>🚨 ${escapeHTML(item.service_name)}</h4>
+
+    <p><strong>تفاصيل البلاغ:</strong> ${escapeHTML(item.report_details || "لم يذكر الزائر تفاصيل إضافية")}</p>
+    <p><strong>اسم المرسل:</strong> ${escapeHTML(item.submitter_name || "غير محدد")}</p>
+
+    <p>
+     <strong>الرابط المبلّغ عنه:</strong>
+     ${safeLink
+      ? `<a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer">فتح الرابط</a>`
+      : "رابط غير صالح"}
+    </p>
+
+    <p><small>تاريخ البلاغ: ${escapeHTML(item.created_at ? new Date(item.created_at).toLocaleString("ar") : "غير معروف")}</small></p>
+
+    <span class="status ${statusClass(status)}">
+     ${escapeHTML(statusLabel(status))}
+    </span>
+
+    <div class="actions">
+     ${status!=="reviewing" ? `
+      <button class="orange" data-action="review-report" data-id="${escapeHTML(item.id)}">
+       قيد المراجعة
+      </button>
+     ` : ""}
+
+     ${status!=="resolved" ? `
+      <button class="green" data-action="resolve-report" data-id="${escapeHTML(item.id)}">
+       تمت المعالجة
+      </button>
+     ` : ""}
+
+     ${status!=="rejected" ? `
+      <button class="danger" data-action="reject-report" data-id="${escapeHTML(item.id)}">
+       رفض البلاغ
+      </button>
+     ` : ""}
+
+     ${status!=="pending" ? `
+      <button class="gray" data-action="reset-report" data-id="${escapeHTML(item.id)}">
+       إعادته لمعلّق
+      </button>
+     ` : ""}
+    </div>
+   </div>
+  `;
+ }).join("");
+}
+
+// تغيير حالة البلاغ
+async function updateReportStatus(id,status){
+ const labels = {
+  reviewing:"نقل البلاغ إلى قيد المراجعة؟",
+  resolved:"تأكيد معالجة هذا البلاغ؟",
+  rejected:"رفض هذا البلاغ؟",
+  pending:"إعادة البلاغ إلى الحالة المعلّقة؟"
+ };
+
+ if(!confirm(labels[status] || "تأكيد تغيير الحالة؟")) return;
+
+ const {error} = await db
+  .from("link_reports")
+  .update({status})
+  .eq("id",id);
+
+ if(error){
+  alert("تعذر تحديث البلاغ: " + error.message);
+  return;
+ }
+
+ await loadReports();
+}
+
+$("reportsList").addEventListener("click",e=>{
+ const button = e.target.closest("button[data-action]");
+ if(!button) return;
+
+ const id = button.dataset.id;
+
+ if(button.dataset.action==="review-report"){
+  updateReportStatus(id,"reviewing");
+ }
+
+ if(button.dataset.action==="resolve-report"){
+  updateReportStatus(id,"resolved");
+ }
+
+ if(button.dataset.action==="reject-report"){
+  updateReportStatus(id,"rejected");
+ }
+
+ if(button.dataset.action==="reset-report"){
+  updateReportStatus(id,"pending");
+ }
+});
+
+$("reportFilter").addEventListener("change",renderReports);
+$("reportSearch").addEventListener("input",renderReports);
+
+$("refreshReports").addEventListener("click",loadReports);
+
+// =====================================
+// تحديث جميع القوائم
+// =====================================
+
 $("refreshBtn").addEventListener("click",async()=>{
  await loadCategories();
  await loadLinks();
+ await loadSuggestions();
+ await loadReports();
 });
 
+// =====================================
 // متابعة تسجيل الخروج
+// =====================================
+
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){
   $("dashboard").classList.add("hidden");
@@ -819,8 +1238,12 @@ db.auth.onAuthStateChange((event,session)=>{
  }
 });
 
+// =====================================
 // بدء التشغيل
+// =====================================
+
 checkSession();
+
 </script>
 
 </body>
