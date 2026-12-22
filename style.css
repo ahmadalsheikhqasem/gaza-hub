@@ -88,17 +88,12 @@ input {
   font-weight: 600;
 }
 
-.brand-icon {
-  width: 45px;
-  height: 45px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #1769d2, #43b5ef);
-  color: white;
-  display: grid;
-  place-items: center;
-  font-size: 26px;
-  font-weight: 900;
-  box-shadow: 0 6px 15px #1769d244;
+.brand-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  border-radius: 12px;
+  flex-shrink: 0;
 }
 
 .desktop-nav {
