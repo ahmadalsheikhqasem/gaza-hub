@@ -20,73 +20,6 @@
   <meta name="apple-mobile-web-app-title" content="Gaza Hub">
   <meta name="mobile-web-app-capable" content="yes">
 
-  <!-- BACK TO TOP BUTTON -->
-<button id="backToTop" class="back-to-top" title="العودة إلى الأعلى" aria-label="العودة إلى أعلى الصفحة">
-  ↑
-</button>
-
-<style>
-.back-to-top {
-  position: fixed;
-  bottom: 90px;
-  left: 22px;
-  width: 48px;
-  height: 48px;
-  border: none;
-  border-radius: 14px;
-  background: #082653;
-  color: #fff;
-  font-size: 27px;
-  font-weight: bold;
-  cursor: pointer;
-  z-index: 999;
-  box-shadow: 0 5px 18px rgba(8, 38, 83, .25);
-
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(15px);
-  transition: .3s ease;
-}
-
-.back-to-top.show {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
-.back-to-top:hover {
-  background: #1768b5;
-  transform: translateY(-4px);
-}
-
-@media (max-width: 600px) {
-  .back-to-top {
-    left: 15px;
-    bottom: 85px;
-    width: 44px;
-    height: 44px;
-  }
-}
-</style>
-
-<script>
-const backToTop = document.getElementById("backToTop");
-
-window.addEventListener("scroll", () => {
-  if (window.scrollY > 350) {
-    backToTop.classList.add("show");
-  } else {
-    backToTop.classList.remove("show");
-  }
-});
-
-backToTop.addEventListener("click", () => {
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-});
-</script>
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -94,8 +27,42 @@ backToTop.addEventListener("click", () => {
 
   <link rel="stylesheet" href="style.css?v=10">
 
-  <!-- Forms Design -->
+  <!-- PAGE DESIGN -->
   <style>
+    /* BACK TO TOP */
+    .back-to-top {
+      position: fixed;
+      bottom: 90px;
+      left: 22px;
+      width: 48px;
+      height: 48px;
+      border: none;
+      border-radius: 14px;
+      background: #082653;
+      color: #fff;
+      font-size: 27px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 999;
+      box-shadow: 0 5px 18px rgba(8, 38, 83, .25);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(15px);
+      transition: .3s ease;
+    }
+
+    .back-to-top.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .back-to-top:hover {
+      background: #1768b5;
+      transform: translateY(-4px);
+    }
+
+    /* MODALS */
     .gh-modal {
       display: none;
       position: fixed;
@@ -229,6 +196,15 @@ backToTop.addEventListener("click", () => {
 
     body.gh-modal-open {
       overflow: hidden;
+    }
+
+    @media (max-width: 600px) {
+      .back-to-top {
+        left: 15px;
+        bottom: 85px;
+        width: 44px;
+        height: 44px;
+      }
     }
 
     @media (max-width: 480px) {
@@ -415,6 +391,24 @@ backToTop.addEventListener("click", () => {
 
       </div>
 
+      <div class="visitor-card">
+
+        <div class="visitor-icon">📩</div>
+
+        <div class="visitor-text">
+          <h3>الشكاوى والاستفسارات</h3>
+          <p>شاركنا شكواك أو استفسارك لمساعدتنا في تحسين المنصة.</p>
+        </div>
+
+        <button
+          type="button"
+          class="visitor-button"
+          data-open-modal="contactModal">
+          إرسال رسالة
+        </button>
+
+      </div>
+
     </section>
 
     <!-- SUGGESTION MODAL -->
@@ -593,6 +587,69 @@ backToTop.addEventListener("click", () => {
       </div>
     </div>
 
+    <!-- CONTACT MODAL -->
+    <div
+      class="gh-modal"
+      id="contactModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="contactTitle">
+
+      <div class="gh-modal-content">
+
+        <div class="gh-modal-header">
+          <h2 id="contactTitle">📩 الشكاوى والاستفسارات</h2>
+          <button type="button" class="gh-close" data-close-modal aria-label="إغلاق">×</button>
+        </div>
+
+        <p>نرحب بملاحظاتكم واستفساراتكم حول منصة Gaza Hub.</p>
+
+        <form id="contactForm">
+
+          <div class="gh-form-group">
+            <label for="contactType">نوع الرسالة *</label>
+            <select id="contactType" required>
+              <option value="">اختر نوع الرسالة</option>
+              <option value="شكوى">شكوى</option>
+              <option value="استفسار">استفسار</option>
+            </select>
+          </div>
+
+          <div class="gh-form-group">
+            <label for="contactSubject">عنوان الرسالة *</label>
+            <input
+              id="contactSubject"
+              type="text"
+              maxlength="200"
+              placeholder="اكتب عنوان الشكوى أو الاستفسار"
+              required>
+          </div>
+
+          <div class="gh-form-group">
+            <label for="contactMessage">تفاصيل الرسالة *</label>
+            <textarea
+              id="contactMessage"
+              maxlength="3000"
+              placeholder="اكتب تفاصيل رسالتك هنا..."
+              required></textarea>
+          </div>
+
+          <button type="submit" class="gh-submit"
+            id="contactSubmit">
+            إرسال الرسالة
+          </button>
+
+          <div
+            id="contactFeedback"
+            class="gh-message"
+            role="status"
+            aria-live="polite"></div>
+
+        </form>
+
+      </div>
+    </div>
+
     <!-- ABOUT -->
     <section class="about" id="about">
 
@@ -641,6 +698,15 @@ backToTop.addEventListener("click", () => {
 
   </footer>
 
+  <!-- BACK TO TOP BUTTON -->
+  <button
+    id="backToTop"
+    class="back-to-top"
+    title="العودة إلى الأعلى"
+    aria-label="العودة إلى أعلى الصفحة">
+    ↑
+  </button>
+
   <!-- MOBILE NAVIGATION -->
   <nav class="mobile-bottom-nav">
 
@@ -671,6 +737,67 @@ backToTop.addEventListener("click", () => {
 
   <!-- MAIN JAVASCRIPT -->
   <script src="script.js?v=7"></script>
+
+  <!-- CONTACT FORM DATABASE CONNECTION -->
+  <script>
+    const contactDb = window.supabase.createClient(
+      "https://qmelkgtrmjglmqrefrka.supabase.co",
+      "sb_publishable_vU6io5H-R9znfG-a73n--Q_ameXAV1U"
+    );
+
+    const contactForm = document.getElementById("contactForm");
+
+    contactForm.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const type = document.getElementById("contactType").value;
+      const subject = document.getElementById("contactSubject").value.trim();
+      const message = document.getElementById("contactMessage").value.trim();
+      const button = document.getElementById("contactSubmit");
+      const feedback = document.getElementById("contactFeedback");
+
+      if (!type || !subject || !message) {
+        feedback.className = "gh-message error";
+        feedback.textContent = "يرجى تعبئة جميع الحقول المطلوبة.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "جاري إرسال الرسالة...";
+
+      feedback.className = "gh-message";
+      feedback.textContent = "";
+
+      try {
+        const { error } = await contactDb
+          .from("contact_messages")
+          .insert([{
+            message_type: type,
+            subject: subject,
+            message: message
+          }]);
+
+        if (error) throw error;
+
+        feedback.className = "gh-message success";
+        feedback.textContent =
+          "تم إرسال رسالتك بنجاح، شكراً لتواصلك معنا 💙";
+
+        contactForm.reset();
+
+      } catch (error) {
+        console.error("Contact form error:", error);
+
+        feedback.className = "gh-message error";
+        feedback.textContent =
+          "تعذر إرسال الرسالة. يرجى المحاولة مرة أخرى.";
+
+      } finally {
+        button.disabled = false;
+        button.textContent = "إرسال الرسالة";
+      }
+    });
+  </script>
 
   <!-- MODAL CONTROLS -->
   <script>
@@ -715,6 +842,26 @@ backToTop.addEventListener("click", () => {
           closeGhModal(modal);
         });
       }
+    });
+  </script>
+
+  <!-- BACK TO TOP SCRIPT -->
+  <script>
+    const backToTop = document.getElementById("backToTop");
+
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 350) {
+        backToTop.classList.add("show");
+      } else {
+        backToTop.classList.remove("show");
+      }
+    });
+
+    backToTop.addEventListener("click", () => {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
     });
   </script>
 
