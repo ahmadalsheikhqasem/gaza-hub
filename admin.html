@@ -99,9 +99,13 @@ input[type=checkbox]{width:auto;margin:0 7px}
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
 
 .app{min-height:100vh}
+
+/* القائمة الجانبية */
 .sidebar{
  position:fixed;
- right:0;top:0;bottom:0;
+ right:0;
+ top:0;
+ bottom:0;
  width:250px;
  background:var(--navy);
  color:white;
@@ -109,6 +113,7 @@ input[type=checkbox]{width:auto;margin:0 7px}
  z-index:20;
  overflow-y:auto;
 }
+
 .brand{
  display:flex;
  align-items:center;
@@ -125,6 +130,7 @@ input[type=checkbox]{width:auto;margin:0 7px}
 }
 .brand h2{font-size:17px;margin:0 0 5px}
 .brand small{color:#c5d6ec}
+
 .nav-title{
  font-size:11px;
  color:#9fb6d2;
@@ -163,6 +169,8 @@ input[type=checkbox]{width:auto;margin:0 7px}
  padding-top:15px;
  border-top:1px solid #ffffff20;
 }
+
+/* المحتوى */
 .main{
  margin-right:250px;
  min-height:100vh;
@@ -341,46 +349,125 @@ input[type=checkbox]{width:auto;margin:0 7px}
 .divider{height:1px;background:var(--border);margin:20px 0}
 .mobile-menu{display:none}
 
+/* الشاشات المتوسطة */
 @media(max-width:900px){
  .sidebar{width:215px}
  .main{margin-right:215px}
  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* الموبايل: القائمة ثابتة على اليمين */
 @media(max-width:650px){
+
  .sidebar{
-  width:100%;
-  height:auto;
-  position:relative;
-  padding:12px;
+  width:145px;
+  height:100vh;
+  height:100dvh;
+  position:fixed;
+  right:0;
+  top:0;
+  bottom:0;
+  padding:12px 8px;
+  overflow-y:auto;
+  z-index:30;
  }
- .brand{padding:5px 5px 12px}
- .sidebar .nav-title,.sidebar-bottom{display:none}
+
+ .brand{
+  padding:5px 3px 14px;
+  gap:7px;
+ }
+
+ .brand-icon{
+  width:34px;
+  height:34px;
+  font-size:18px;
+  flex-shrink:0;
+ }
+
+ .brand h2{font-size:13px}
+ .brand small{font-size:10px}
+
+ .sidebar .nav-title{
+  display:block;
+  font-size:10px;
+  margin:18px 5px 8px;
+ }
+
  .nav-list{
   display:flex;
-  overflow-x:auto;
-  gap:5px;
+  flex-direction:column;
+  overflow:visible;
+  gap:4px;
+  padding-top:5px;
+ }
+
+ .nav-btn{
+  width:100%;
+  min-width:0;
+  display:flex;
+  padding:11px 6px;
+  margin:2px 0;
+  gap:6px;
+  font-size:11px;
+  text-align:right;
+  white-space:normal;
+ }
+
+ .nav-icon{
+  width:19px;
+  font-size:15px;
+  flex-shrink:0;
+ }
+
+ .nav-count{
+  margin-right:auto;
+  padding:2px 5px;
+ }
+
+ .sidebar-bottom{
+  display:block;
+  margin-top:20px;
   padding-top:10px;
  }
- .nav-btn{
-  width:auto;
-  min-width:max-content;
-  margin:0;
-  padding:10px;
-  font-size:12px;
+
+ .main{
+  margin-right:145px;
+  min-height:100vh;
+ }
+
+ .topbar{
+  padding:12px 9px;
   gap:6px;
  }
- .nav-count{margin-right:2px}
- .main{margin:0}
- .topbar{padding:13px 15px}
- .topbar h2{font-size:16px}
- .content{padding:14px}
- .stats{gap:9px}
- .stat{padding:13px}
- .stat strong{font-size:23px}
- .stat span{font-size:12px}
- .card{padding:16px}
- .filters,.form-grid,.quick-grid{grid-template-columns:1fr}
- .page-heading h2{font-size:19px}
+
+ .topbar h2{font-size:14px}
+ .topbar small{font-size:10px}
+
+ .top-actions .btn{
+  padding:8px;
+  font-size:11px;
+ }
+
+ .content{padding:10px}
+
+ .stats{
+  grid-template-columns:1fr;
+  gap:8px;
+ }
+
+ .stat{padding:12px}
+ .stat strong{font-size:22px}
+
+ .card{padding:12px}
+
+ .filters,
+ .form-grid,
+ .quick-grid{
+  grid-template-columns:1fr;
+ }
+
+ .page-heading h2{font-size:17px}
+ .page-heading p{font-size:12px}
 }
 </style>
 </head>
@@ -730,10 +817,7 @@ input[type=checkbox]{width:auto;margin:0 7px}
 </div>
 
 <script>
-// =====================================
 // إعداد Supabase
-// =====================================
-
 const SUPABASE_URL = "https://qmelkgtrmjglmqrefrka.supabase.co";
 const SUPABASE_KEY = "sb_publishable_vU6io5H-R9znfG-a73n--Q_ameXAV1U";
 const ADMIN_UID = "dc228f21-d360-4f24-9038-fadab9986445";
@@ -745,13 +829,9 @@ let categoriesCache = [];
 let linksCache = [];
 let suggestionsCache = [];
 let reportsCache = [];
-
 let currentPage = "home";
 
-// =====================================
 // أدوات مساعدة
-// =====================================
-
 function escapeHTML(value){
  return String(value ?? "").replace(/[&<>"']/g,char=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
@@ -796,10 +876,7 @@ function dateLabel(value){
  return isNaN(date.getTime()) ? "غير معروف" : date.toLocaleString("ar");
 }
 
-// =====================================
 // التنقل بين الصفحات
-// =====================================
-
 function navigate(page){
  const allowed = ["home","categories","links","suggestions","reports"];
  if(!allowed.includes(page)) return;
@@ -836,10 +913,7 @@ document.querySelectorAll("[data-go]").forEach(btn=>{
  btn.addEventListener("click",()=>navigate(btn.dataset.go));
 });
 
-// =====================================
 // تسجيل الدخول والتحقق
-// =====================================
-
 async function checkSession(){
  const {data,error} = await db.auth.getSession();
 
@@ -903,10 +977,7 @@ db.auth.onAuthStateChange((event)=>{
  }
 });
 
-// =====================================
 // الإحصائيات
-// =====================================
-
 function updateStats(){
  $("totalLinks").textContent = linksCache.length;
  $("activeLinks").textContent = linksCache.filter(x=>x.is_active).length;
@@ -926,10 +997,7 @@ function updateStats(){
  $("reportNavCount").classList.toggle("hidden",pendingR===0);
 }
 
-// =====================================
 // إدارة الأقسام
-// =====================================
-
 async function loadCategories(){
  $("categoriesList").textContent = "جاري تحميل الأقسام...";
 
@@ -1093,10 +1161,7 @@ $("categoriesList").addEventListener("click",e=>{
  if(b.dataset.action==="delete-category") deleteCategory(b.dataset.id);
 });
 
-// =====================================
 // إدارة الروابط
-// =====================================
-
 async function loadLinks(){
  $("linksList").textContent = "جاري تحميل الروابط...";
 
@@ -1270,10 +1335,7 @@ $("linksList").addEventListener("click",e=>{
  if(b.dataset.action==="toggle-link") toggleLink(id);
 });
 
-// =====================================
 // الاقتراحات
-// =====================================
-
 async function loadSuggestions(){
  $("suggestionsList").textContent = "جاري تحميل الاقتراحات...";
 
@@ -1375,10 +1437,7 @@ $("suggestionFilter").addEventListener("change",renderSuggestions);
 $("suggestionSearch").addEventListener("input",renderSuggestions);
 $("refreshSuggestions").addEventListener("click",loadSuggestions);
 
-// =====================================
 // البلاغات
-// =====================================
-
 async function loadReports(){
  $("reportsList").textContent = "جاري تحميل البلاغات...";
 
@@ -1480,10 +1539,7 @@ $("reportFilter").addEventListener("change",renderReports);
 $("reportSearch").addEventListener("input",renderReports);
 $("refreshReports").addEventListener("click",loadReports);
 
-// =====================================
 // تحديث البيانات
-// =====================================
-
 async function refreshAll(){
  const button = $("refreshAll");
  button.disabled = true;
@@ -1500,10 +1556,7 @@ async function refreshAll(){
 
 $("refreshAll").addEventListener("click",refreshAll);
 
-// =====================================
 // بدء التشغيل
-// =====================================
-
 checkSession();
 
 </script>
