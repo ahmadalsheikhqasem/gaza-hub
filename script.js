@@ -530,3 +530,27 @@ document.addEventListener("DOMContentLoaded", () => {
   loadData();
 
 });
+
+/* =====================================
+   GAZA HUB - PWA SERVICE WORKER
+===================================== */
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("/service-worker.js")
+      .then(registration => {
+        console.log(
+          "Gaza Hub PWA activated:",
+          registration.scope
+        );
+      })
+      .catch(error => {
+        console.error(
+          "PWA registration failed:",
+          error
+        );
+      });
+  });
+}
+
