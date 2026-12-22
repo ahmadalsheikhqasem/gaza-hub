@@ -1,3 +1,4 @@
+
 /* =====================================
    GAZA HUB - DATABASE CONNECTION
 ===================================== */
@@ -35,6 +36,54 @@ function escapeHTML(value) {
     '"': "&quot;",
     "'": "&#039;"
   })[char]);
+}
+
+/* =====================================
+   URL VALIDATION
+===================================== */
+
+function validatePublicURL(value) {
+  try {
+    const parsed = new URL(String(value).trim());
+
+    if (
+      parsed.protocol !== "https:" &&
+      parsed.protocol !== "http:"
+    ) {
+      return null;
+    }
+
+    if (!parsed.hostname.includes(".")) {
+      return null;
+    }
+
+    return parsed.href;
+
+  } catch {
+    return null;
+  }
+}
+
+/* =====================================
+   FORM MESSAGES
+===================================== */
+
+function showFormMessage(elementId, message, type) {
+  const element = $(elementId);
+
+  if (!element) return;
+
+  element.textContent = message;
+  element.className = "gh-message " + type;
+}
+
+function clearFormMessage(elementId) {
+  const element = $(elementId);
+
+  if (!element) return;
+
+  element.textContent = "";
+  element.className = "gh-message";
 }
 
 /* =====================================
@@ -76,11 +125,6 @@ async function recordLinkClick(linkId) {
     if (error) {
       console.error("Supabase click error:", error);
 
-      alert(
-        "فشل تسجيل النقرة:\n" +
-        error.message
-      );
-
       return false;
     }
 
@@ -91,17 +135,10 @@ async function recordLinkClick(linkId) {
 
     await updatePublicStats();
 
-    alert("تم تسجيل النقرة بنجاح ✅");
-
     return true;
 
   } catch (error) {
     console.error("Click tracking error:", error);
-
-    alert(
-      "حدث خطأ أثناء التسجيل:\n" +
-      error.message
-    );
 
     return false;
   }
@@ -482,6 +519,166 @@ function setupClickTracking() {
 }
 
 /* =====================================
+   SUGGEST SERVICE FORM
+===================================== */
+
+async function submitSuggestion(event) {
+  event.preventDefault();
+
+  const form = $("suggestionForm");
+  const button = form.querySelector(
+    'button[type="submit"]'
+  );
+
+  clearFormMessage("suggestionMessage");
+
+  const formData = new FormData(form);
+
+  const serviceName =
+    String(formData.get("service_name") || "").trim();
+
+  const categoryName =
+    String(formData.get("category_name") || "").trim();
+
+  const serviceURL = validatePublicURL(
+    formData.get("service_url")
+  );
+
+  const organizationName =
+    String(formData.get("organization_name") || "").trim();
+
+  const submitterName =
+    String(formData.get("submitter_name") || "").trim();
+
+  const notes =
+    String(formData.get("notes") || "").trim();
+
+  if (!serviceName || !categoryName || !serviceURL) {
+    showFormMessage(
+      "suggestionMessage",
+      "يرجى إدخال اسم الخدمة والقسم ورابط صحيح.",
+      "error"
+    );
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "جاري إرسال الاقتراح...";
+
+  try {
+    const { error } = await db
+      .from("service_suggestions")
+      .insert({
+        service_name: serviceName,
+        category_name: categoryName,
+        service_url: serviceURL,
+        organization_name: organizationName || null,
+        submitter_name: submitterName || null,
+        notes: notes || null
+      });
+
+    if (error) throw error;
+
+    form.reset();
+
+    showFormMessage(
+      "suggestionMessage",
+      "تم إرسال اقتراحك بنجاح! شكراً لمساهمتك في تطوير Gaza Hub 💙",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Suggestion submission error:", error);
+
+    showFormMessage(
+      "suggestionMessage",
+      "تعذر إرسال الاقتراح. يرجى المحاولة مرة أخرى.",
+      "error"
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "إرسال الاقتراح";
+  }
+}
+
+/* =====================================
+   REPORT BROKEN LINK FORM
+===================================== */
+
+async function submitReport(event) {
+  event.preventDefault();
+
+  const form = $("reportForm");
+  const button = form.querySelector(
+    'button[type="submit"]'
+  );
+
+  clearFormMessage("reportMessage");
+
+  const formData = new FormData(form);
+
+  const serviceName =
+    String(formData.get("service_name") || "").trim();
+
+  const serviceURL = validatePublicURL(
+    formData.get("service_url")
+  );
+
+  const reportDetails =
+    String(formData.get("report_details") || "").trim();
+
+  const submitterName =
+    String(formData.get("submitter_name") || "").trim();
+
+  if (!serviceName || !serviceURL || !reportDetails) {
+    showFormMessage(
+      "reportMessage",
+      "يرجى إدخال اسم الخدمة والرابط الصحيح وتوضيح المشكلة.",
+      "error"
+    );
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "جاري إرسال البلاغ...";
+
+  try {
+    const { error } = await db
+      .from("link_reports")
+      .insert({
+        service_name: serviceName,
+        service_url: serviceURL,
+        report_details: reportDetails,
+        submitter_name: submitterName || null
+      });
+
+    if (error) throw error;
+
+    form.reset();
+
+    showFormMessage(
+      "reportMessage",
+      "تم إرسال البلاغ بنجاح! شكراً لمساعدتنا في تحديث الروابط 💙",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Report submission error:", error);
+
+    showFormMessage(
+      "reportMessage",
+      "تعذر إرسال البلاغ. يرجى المحاولة مرة أخرى.",
+      "error"
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "إرسال البلاغ";
+  }
+}
+
+/* =====================================
    INITIALIZATION
 ===================================== */
 
@@ -514,6 +711,22 @@ document.addEventListener("DOMContentLoaded", () => {
     $("searchBtn").addEventListener(
       "click",
       searchServices
+    );
+  }
+
+  /* Suggestion Form */
+  if ($("suggestionForm")) {
+    $("suggestionForm").addEventListener(
+      "submit",
+      submitSuggestion
+    );
+  }
+
+  /* Report Form */
+  if ($("reportForm")) {
+    $("reportForm").addEventListener(
+      "submit",
+      submitReport
     );
   }
 
@@ -553,4 +766,3 @@ if ("serviceWorker" in navigator) {
       });
   });
 }
-
