@@ -880,3 +880,21 @@ input {
   }
 
 }
+/* =====================================
+   GAZA HUB - RESPONSIVE COVER
+===================================== */
+
+/* اللابتوب والكمبيوتر */
+.hero {
+  background-position: center center;
+  background-size: cover;
+}
+
+/* الهواتف */
+@media (max-width: 600px) {
+  .hero {
+    min-height: 620px;
+    background-position: 55% center;
+    background-size: cover;
+  }
+}
