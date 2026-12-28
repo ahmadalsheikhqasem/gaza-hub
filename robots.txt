@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://gaza-hub.vercel.app/sitemap.xml
